@@ -56,6 +56,9 @@ internal sealed class SynthVProvider : ISingerProvider
                         else
                         {
                             File.WriteAllText(manifestPath, JsonConvert.SerializeObject(manifest, Formatting.Indented));
+                            context.Log.Write(new PluginDiagnostic("synthv.flat-repair",
+                                "Flat 模型已解密并按角色整理：" + dir,
+                                PluginDiagnosticSeverity.Information, Location: dir));
                         }
                     }
                     var singer = new SynthVSinger(dir);

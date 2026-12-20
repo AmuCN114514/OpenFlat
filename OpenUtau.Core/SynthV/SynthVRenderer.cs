@@ -65,6 +65,7 @@ namespace OpenUtau.Core.SynthV {
                 Log.Warning($"SynthVRenderer: singer {singer.Id} not loaded");
                 return Layout(phrase);
             }
+            Log.Information("SynthVRenderer: Render singer={Singer} loaded={Loaded} dir={VoiceDir}", singer.Id, singer.Loaded, singer.VoiceDir);
 
             var handle = GetOrCreateHandle(singer);
             if (handle == IntPtr.Zero) {
@@ -121,6 +122,7 @@ namespace OpenUtau.Core.SynthV {
 
             // ── step 2: render ────────────────────────────────────────────────
             var totalFrames = phones.Sum(p => p.Frames);
+            Log.Information("SynthVRenderer: duration phones={Phones} frames={Frames}", phones.Count, totalFrames);
             var pitchMidi   = ResamplePitchToFrames(phrase, totalFrames);
             var renderJson  = BuildRenderRequest(phones, pitchMidi);
 
@@ -147,7 +149,11 @@ namespace OpenUtau.Core.SynthV {
                 SynthVNative.ResultFree(audioResult);
             }
 
-            if (samples.Length == 0) return result;
+            if (samples.Length == 0) {
+                Log.Warning("SynthVRenderer: render returned no samples");
+                return result;
+            }
+            Log.Information("SynthVRenderer: rendered samples={Samples} rate={Rate}", samples.Length, sampleRate);
 
             // Resample to 44100 Hz if needed (OPUM's mix engine runs at 44100).
             if (Math.Abs(sampleRate - 44100) > 1.0) {
@@ -332,6 +338,7 @@ namespace OpenUtau.Core.SynthV {
                         return IntPtr.Zero;
                     }
 
+                    Log.Information("SynthVRenderer: created handle voice={VoicePath} models={ModelsDir}", voicePath, modelsDir);
                     singer.NativeHandle = handle;
                     return handle;
                 }
