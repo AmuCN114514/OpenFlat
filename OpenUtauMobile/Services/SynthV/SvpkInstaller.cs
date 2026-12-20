@@ -205,17 +205,7 @@ internal sealed class Session : ISingerInstallSession
                 throw new SingerInstallException("sfpk.invalid", $"包内缺少模型 {model}");
         }
 
-        // 探测 DNNI 版本：v3 当前引擎还不支持。
         string modelState = "可导入";
-        var firstModel = Directory.EnumerateFiles(Path.Combine(stageDir, "models"), "*.dnni").FirstOrDefault();
-        if (firstModel is not null)
-        {
-            var head = new byte[8];
-            using (var s = File.OpenRead(firstModel)) s.ReadExactly(head);
-            var dnnVersion = BitConverter.ToUInt32(head, 4);
-            if (dnnVersion == 3) modelState = "DNNI v3，暂不出声";
-        }
-
         var manifest = new SynthV2Voice
         {
             Name = display,
@@ -226,9 +216,10 @@ internal sealed class Session : ISingerInstallSession
             Models = models,
             SupportLanguages = languages,
         };
+        if (FlatLayout.Ensure(stageDir, manifest) is null)
+            throw new SingerInstallException("sfpk.models", "无法准备 Flat 模型（缺少角色配置或解密失败）");
         File.WriteAllText(Path.Combine(stageDir, "voice.json"),
             JsonConvert.SerializeObject(manifest, Formatting.Indented), Encoding.UTF8);
-        FlatLayout.Ensure(stageDir, manifest);
 
         folderName = SanitizeName(display);
         summary = "SynthV Flat: " + display;

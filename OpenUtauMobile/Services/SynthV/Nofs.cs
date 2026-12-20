@@ -60,7 +60,8 @@ public sealed class NofsContainer : IDisposable
         if (BinaryPrimitives.ReadUInt32LittleEndian(header[4..]) != SupportedVersion)
             throw new InvalidDataException("不支持的 NOFS 容器版本");
         var declared = BinaryPrimitives.ReadUInt64LittleEndian(header[8..]);
-        if (declared != (ulong)length)
+        // Flat 的模板 NOFS 会把长度写成 0；真正校验以块结构为准。
+        if (declared != 0 && declared != (ulong)length)
             throw new InvalidDataException("NOFS 声明长度与文件不符");
 
         stream.Position = 16;

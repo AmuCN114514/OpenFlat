@@ -8,6 +8,7 @@ using OpenUtau.Core.SynthV;
 using OpenUtauMobile.Plugin.Abstractions;
 using System.Linq;
 using System.Net.Http;
+using Newtonsoft.Json;
 
 namespace OpenSV.SynthV2;
 
@@ -33,9 +34,33 @@ internal sealed class SynthVProvider : ISingerProvider
                 scanned++;
                 try
                 {
+                    string manifestPath = Path.Combine(dir, "voice.json");
+                    SynthV2Voice? manifest = null;
+                    try
+                    {
+                        manifest = JsonConvert.DeserializeObject<SynthV2Voice>(File.ReadAllText(manifestPath));
+                    }
+                    catch
+                    {
+                        // 非本地清单或损坏的清单交给 SynthVSinger 报具体错误
+                    }
+                    SingerAvailability availability = SingerAvailability.Ready;
+                    if (manifest?.Format == "sfpk")
+                    {
+                        if (FlatLayout.Ensure(dir, manifest) == null)
+                        {
+                            availability = SingerAvailability.Unsupported;
+                            context.Log.Write(new PluginDiagnostic("synthv.flat-layout",
+                                "Flat 模型配置缺失或解密失败。", PluginDiagnosticSeverity.Warning, Location: dir));
+                        }
+                        else
+                        {
+                            File.WriteAllText(manifestPath, JsonConvert.SerializeObject(manifest, Formatting.Indented));
+                        }
+                    }
                     var singer = new SynthVSinger(dir);
                     singer.EnsureLoaded();
-                    entries.Add(new SingerDiscoveryEntry(dir, singer.Name, SingerAvailability.Ready, singer));
+                    entries.Add(new SingerDiscoveryEntry(dir, singer.Name, availability, singer));
                 }
                 catch (Exception exception)
                 {
