@@ -20,5 +20,5 @@ jobs:
       arch: arm64
       rid: android-arm64
       version_lyrics: ''
-      release_signing: false
+      release_signing: true
     secrets: inherit
