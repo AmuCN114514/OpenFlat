@@ -20,7 +20,10 @@ namespace OpenUtau.Core.SynthV {
         public override string Version       => voice?.Version ?? string.Empty;
         public override string Location      => voiceDir;
         public override IList<string> Errors => errors;
+        public override string Avatar        => avatarPath;
         public override byte[] AvatarData    => avatarData;
+        public override string Portrait      => portraitPath;
+        public override float PortraitOpacity => 1f;
 
         // ── public SV2-specific data ──────────────────────────────────────────
 
@@ -60,6 +63,8 @@ namespace OpenUtau.Core.SynthV {
         private SynthVVoice? voice;
         private readonly List<string> errors = new();
         private byte[]? avatarData;
+        private string? avatarPath;
+        private string? portraitPath;
 
         // Handle lifetime: lazily created by SynthVRenderer, freed in FreeMemory().
         // Not the singer's responsibility to call opensv_create — only SynthVRenderer does.
@@ -84,6 +89,8 @@ namespace OpenUtau.Core.SynthV {
             errors.Clear();
             voice = null;
             avatarData = null;
+            avatarPath = null;
+            portraitPath = null;
             loaded = false;
 
             var manifestPath = Path.Combine(voiceDir, "voice.json");
@@ -108,6 +115,7 @@ namespace OpenUtau.Core.SynthV {
                 }
 
                 TryLoadAvatar();
+                TryLoadPortrait();
                 loaded = true;
             } catch (Exception e) {
                 Log.Error(e, $"SynthVSinger: failed to load {manifestPath}");
@@ -127,14 +135,43 @@ namespace OpenUtau.Core.SynthV {
         // ── helpers ───────────────────────────────────────────────────────────
 
         private void TryLoadAvatar() {
-            foreach (var candidate in new[] { "portrait.png", "portrait.jpg", "avatar.png", "avatar.jpg" }) {
-                var path = Path.Combine(voiceDir, candidate);
-                if (!File.Exists(path)) continue;
+            var files = ImageFiles();
+            foreach (string candidate in SynthVImageFiles.AvatarFileNames) {
+                if (!files.TryGetValue(candidate, out string? path)) continue;
                 try {
                     avatarData = File.ReadAllBytes(path);
+                    avatarPath = path;
                     return;
                 } catch { /* non-fatal */ }
             }
+        }
+
+        private void TryLoadPortrait() {
+            var files = ImageFiles();
+            foreach (string candidate in SynthVImageFiles.PortraitFileNames) {
+                if (!files.TryGetValue(candidate, out string? path)) continue;
+                if (File.Exists(path)) {
+                    portraitPath = path;
+                    return;
+                }
+            }
+        }
+
+        public override byte[] LoadPortrait() {
+            return string.IsNullOrEmpty(portraitPath) || !File.Exists(portraitPath)
+                ? null
+                : File.ReadAllBytes(portraitPath);
+        }
+
+        private Dictionary<string, string> ImageFiles() {
+            var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try {
+                foreach (string path in Directory.EnumerateFiles(voiceDir)) {
+                    string name = Path.GetFileName(path);
+                    if (!string.IsNullOrEmpty(name)) files[name] = path;
+                }
+            } catch { /* non-fatal */ }
+            return files;
         }
     }
 }

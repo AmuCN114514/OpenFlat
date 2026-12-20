@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using OpenUtau.Core.SynthV;
 using OpenUtauMobile.Plugin.Abstractions;
 using System;
 using System.Collections.Generic;
@@ -141,6 +142,16 @@ internal sealed class Session : ISingerInstallSession
             throw new SingerInstallException("svpk.invalid", "无法解析 voice.nofs: " + e.Message, e);
         }
 
+        foreach (var entry in zip.Entries)
+        {
+            string entryName = entry.FullName.Replace('\\', '/');
+            if (entryName.Contains('/') || !SynthVImageFiles.IsKnownImageFile(entryName)) continue;
+            string target = Path.Combine(stageDir, entryName);
+            if (!Path.GetFullPath(target).StartsWith(Path.GetFullPath(stageDir), StringComparison.Ordinal))
+                continue;
+            await ExtractEntryAsync(entry, target, progress, ct);
+        }
+
         var display = !string.IsNullOrWhiteSpace(productName) ? productName : name;
         folderName = SanitizeName(display);
         summary = "SynthV: " + display;
@@ -243,7 +254,8 @@ internal sealed class Session : ISingerInstallSession
     private static bool IsFlatPayload(string path) =>
         path.StartsWith("models/", StringComparison.Ordinal) ||
         path.StartsWith("phonesets/", StringComparison.Ordinal) ||
-        path is "voice.nofs" or "profile.png" or "background.png";
+        path == "voice.nofs" ||
+        (!path.Contains('/') && SynthVImageFiles.IsKnownImageFile(path));
 
     private static async Task ExtractEntryAsync(ZipArchiveEntry entry, string destination,
         IProgress<InstallProgress> progress, CancellationToken ct)
