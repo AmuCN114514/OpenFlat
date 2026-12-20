@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenUtau.Core.Ustx;
-using OpenUtau.Core.Api;
+using OpenUtau.Api;
 using OpenUtau.Core.Render;
 
 namespace OpenUtau.Core.Format {

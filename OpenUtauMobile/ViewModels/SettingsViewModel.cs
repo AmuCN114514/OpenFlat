@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Media;
@@ -31,12 +33,16 @@ using Serilog;
 
 namespace OpenUtauMobile.ViewModels;
 
+/// <summary>一个 RVC 引导声库候选项。</summary>
+public sealed record RvcGuideOption(string DisplayName, string Path);
+
 public enum SettingsCategory
 {
     EditAndBehaviour,
     RenderAndPerformance,
     FileAndStorage,
     AppearanceAndLanguage,
+    Rvc,
 }
 
 /// <summary>
@@ -744,6 +750,162 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         BackCommand = ReactiveCommand.Create(() => Navigator.NavigateBack(this));
         ToggleNavCommand = ReactiveCommand.Create(OnToggleNav);
         SelectCategoryCommand = ReactiveCommand.Create<SettingsCategory>(OnSelectCategory);
+        RefreshRvcGuides();
+    }
+
+    private bool loadingRvcGuides;
+
+    /// <summary>中文引导声库候选。</summary>
+    public ObservableCollection<RvcGuideOption> RvcChineseGuides { get; } = new();
+
+    /// <summary>日文引导声库候选。</summary>
+    public ObservableCollection<RvcGuideOption> RvcJapaneseGuides { get; } = new();
+
+    /// <summary>英文引导声库候选。</summary>
+    public ObservableCollection<RvcGuideOption> RvcEnglishGuides { get; } = new();
+
+    private RvcGuideOption? rvcChinese;
+    private RvcGuideOption? rvcJapanese;
+    private RvcGuideOption? rvcEnglish;
+
+    /// <summary>当前选中的中文引导声库。</summary>
+    public RvcGuideOption? SelectedRvcChinese
+    {
+        get => rvcChinese;
+        set
+        {
+            RvcGuideOption? previous = rvcChinese;
+            this.RaiseAndSetIfChanged(ref rvcChinese, value);
+            if (ReferenceEquals(previous, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            Preferences.Default.RvcGuideChinese = value?.Path ?? string.Empty;
+            Preferences.Save();
+        }
+    }
+
+    /// <summary>当前选中的日文引导声库。</summary>
+    public RvcGuideOption? SelectedRvcJapanese
+    {
+        get => rvcJapanese;
+        set
+        {
+            RvcGuideOption? previous = rvcJapanese;
+            this.RaiseAndSetIfChanged(ref rvcJapanese, value);
+            if (ReferenceEquals(previous, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            Preferences.Default.RvcGuideJapanese = value?.Path ?? string.Empty;
+            Preferences.Save();
+        }
+    }
+
+    /// <summary>当前选中的英文引导声库。</summary>
+    public RvcGuideOption? SelectedRvcEnglish
+    {
+        get => rvcEnglish;
+        set
+        {
+            RvcGuideOption? previous = rvcEnglish;
+            this.RaiseAndSetIfChanged(ref rvcEnglish, value);
+            if (ReferenceEquals(previous, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            Preferences.Default.RvcGuideEnglish = value?.Path ?? string.Empty;
+            Preferences.Save();
+        }
+    }
+
+    /// <summary>按音素器标签的语言整理可用引导声库；跨语言音素器不参与。</summary>
+    private void RefreshRvcGuides()
+    {
+        loadingRvcGuides = true;
+        try
+        {
+            List<(string Language, RvcGuideOption Option)> candidates = new();
+            foreach (USinger singer in SingerManager.Inst.Singers.Values)
+            {
+                if (singer.SingerType is not (USingerType.Classic or USingerType.DiffSinger)) continue;
+                string? language = LanguageOf(singer);
+                if (language == null) continue;
+                string location = singer.Location;
+                if (string.IsNullOrEmpty(location) || !Directory.Exists(location)) continue;
+                candidates.Add((language, new RvcGuideOption($"{singer.LocalizedName}", location)));
+            }
+
+            Fill(RvcChineseGuides, candidates.Where(item => item.Language == "zh").Select(item => item.Option),
+                Preferences.Default.RvcGuideChinese, out RvcGuideOption? selectedZh);
+            Fill(RvcJapaneseGuides, candidates.Where(item => item.Language == "ja").Select(item => item.Option),
+                Preferences.Default.RvcGuideJapanese, out RvcGuideOption? selectedJa);
+            Fill(RvcEnglishGuides, candidates.Where(item => item.Language == "en").Select(item => item.Option),
+                Preferences.Default.RvcGuideEnglish, out RvcGuideOption? selectedEn);
+            rvcChinese = selectedZh;
+            rvcJapanese = selectedJa;
+            rvcEnglish = selectedEn;
+            this.RaisePropertyChanged(nameof(SelectedRvcChinese));
+            this.RaisePropertyChanged(nameof(SelectedRvcJapanese));
+            this.RaisePropertyChanged(nameof(SelectedRvcEnglish));
+        }
+        finally
+        {
+            loadingRvcGuides = false;
+        }
+    }
+
+    private static void Fill(ObservableCollection<RvcGuideOption> target, IEnumerable<RvcGuideOption> options,
+        string savedPath, out RvcGuideOption? selected)
+    {
+        target.Clear();
+        target.Add(new RvcGuideOption("不使用", string.Empty));
+        foreach (RvcGuideOption option in options.DistinctBy(item => item.Path, StringComparer.Ordinal))
+        {
+            target.Add(option);
+        }
+        selected = target.FirstOrDefault(item => string.Equals(item.Path, savedPath, StringComparison.Ordinal))
+            ?? target[0];
+    }
+
+    /// <summary>按音素器类型名判断语言；跨语言音素器（xx to xx）返回空。</summary>
+    private static string? LanguageOf(USinger singer)
+    {
+        string name = singer.DefaultPhonemizer ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        // 先排除跨语言：ENtoJA / KOtoJA 这类不参与归类。
+        if (name.Contains("toJA", StringComparison.Ordinal) || name.Contains("toEN", StringComparison.Ordinal) ||
+            name.Contains("toZH", StringComparison.Ordinal) || name.Contains("toKO", StringComparison.Ordinal))
+        {
+            return null;
+        }
+        if (name.Contains("Chinese", StringComparison.Ordinal) ||
+            name.Contains("Pinyin", StringComparison.Ordinal)) return "zh";
+        if (name.Contains("Japanese", StringComparison.Ordinal) ||
+            name.Contains("Presamp", StringComparison.Ordinal)) return "ja";
+        if (name.Contains("English", StringComparison.Ordinal) ||
+            name.Contains("Arpasing", StringComparison.Ordinal) ||
+            name.Contains("XSampa", StringComparison.Ordinal) ||
+            name.Contains("CpV", StringComparison.Ordinal) ||
+            name.Contains("VCCV", StringComparison.Ordinal)) return "en";
+        // 没有声明音素器（常见于没有 character.yaml 的旧声库）：看 oto.ini 里的假名。
+        return InferLanguageFromOto(singer.Location);
+    }
+
+    /// <summary>没有音素器信息时按 oto 别名推断语言：有假名判日文，否则按 UTAU 常见默认归日文。</summary>
+    private static string? InferLanguageFromOto(string location)
+    {
+        if (string.IsNullOrWhiteSpace(location) || !Directory.Exists(location)) return null;
+        try
+        {
+            string? oto = Directory.EnumerateFiles(location, "oto.ini", SearchOption.AllDirectories).FirstOrDefault();
+            if (oto == null) return null;
+            using FileStream stream = File.OpenRead(oto);
+            byte[] buffer = new byte[(int)Math.Min(stream.Length, 65536)];
+            int read = stream.Read(buffer, 0, buffer.Length);
+            string text = Encoding.GetEncoding("shift_jis").GetString(buffer, 0, read);
+            if (text.Any(character => character is >= '\u3041' and <= '\u30ff')) return "ja";
+            foreach (string marker in new[] { "zhong", "yuan", "zhi", "chuan" })
+            {
+                if (text.Contains(marker, StringComparison.Ordinal)) return "zh";
+            }
+            return "ja";
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary>页面显示后启动一次初始化；重复挂载复用任务，返回不等待后台探测。</summary>
@@ -1883,6 +2045,10 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         if (ArePreferencesInitialized && category == SettingsCategory.FileAndStorage)
         {
             _ = RefreshCacheSizeAsync();
+        }
+        if (category == SettingsCategory.Rvc)
+        {
+            RefreshRvcGuides();
         }
     }
 

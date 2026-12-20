@@ -203,6 +203,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
     {
         Assembly.Load("OpenUtauMobile.Plugin.Renderers");
         Assembly.Load("OpenSV.SynthV2");
+        // 随包分发的歌手插件需要显式载入，Core 才能在扫描外部渲染器时看到它。
+        Assembly.Load("AmuCN.RvcVoice");
 
         if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
         {
