@@ -38,6 +38,12 @@ namespace OpenUtau.Core.SynthV {
         private static readonly List<USubbank> EmptySubbanks = new();
         public override IList<USubbank> Subbanks => EmptySubbanks;
 
+        // SynthV 的声库没有 UTAU oto；全部音素都返回哑 oto，避免宿主把整轨标成 Oto not found。
+        public override bool TryGetOto(string phoneme, out UOto oto) {
+            oto = UOto.OfDummy(phoneme);
+            return true;
+        }
+
         public override string DefaultPhonemizer {
             get {
                 string language = (voice?.Language ?? string.Empty).Trim().ToLowerInvariant();
