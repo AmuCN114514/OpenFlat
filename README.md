@@ -1,220 +1,59 @@
-# OpenUtau Mobile Developer Preview
+# OpenFlat
 
-## Overview
+> [!NOTE]
+> **README 作者说明**：本文件由 AI 助手 **DeepSeek Harness** 撰写和整理，不是项目所有者手写的。功能方向与真机测试由仓库维护者提供；内容依据当前代码和构建记录整理，若与实现不一致，以代码为准。
 
-Developer UI reference: [token ownership and dialog sizing](OpenUtauMobile/Themes/OpenUtauMobile/Tokens/README.md).
+OpenFlat 是基于 [vocoder712/OpenUtauMobile](https://github.com/vocoder712/OpenUtauMobile) 的修改版（源项目）。
+它把 SynthV 声库（`.svpk` 与 Flat `.sfpk`）和 RVC 歌手接入原有的移动端编辑、播放流程，同时保留源项目的钢琴卷帘、工程编辑和歌手管理能力。
 
-To solve the performance issues, outdated UI design, and cross-platform limitations of the first-generation implementation, the project is being rebuilt from scratch.
+- 应用名：OpenFlat
+- Android 包名：`org.amucn.openflat.utau`
+- 当前主要发布目标：Android arm64
+- 许可：沿用源项目的 Apache-2.0，见 [`LICENSE`](LICENSE) 和 [`licenses/`](licenses/)
 
-The new version is based on:
+## 主要功能
 
-* Avalonia 12
-* .NET 10
-* MVVM architecture
+### 编辑与播放
 
-The goal is to provide a more modern, maintainable, and truly cross-platform mobile singing synthesis experience.
+- 导入、编辑和试听 `.ustx` 工程。
+- 钢琴卷帘、歌词/音素编辑、歌手/音素器/渲染器选择。
+- 多轨工程与内置播放。
 
-> [!WARNING]
-> This branch is under heavy development.
->
-> Architecture may change frequently.
+### SynthV 声库
 
----
+- 支持 `.svpk`（SV1 容器）和 `.sfpk`（Flat 包）导入。
+- `.sfpk` 中的 `.dnni` 是 Flat 的 AES-256-CBC 信封；导入时自动解密为引擎可读的 DNNI v1/v2。
+- 模型角色从 `voice.nofs` 的配置读取，而不是按文件大小猜测：
+  `base_model` → acoustic，`pitch_model` → vocoder，`timing_model` → duration，`f0_model` → f0。
+- 内置 SynthV 音素器（日语、中文、英文），随主程序加载。
+- 支持声库头像和立绘。头像查找 `profile.*`、`icon.*`，立绘查找 `background.*`、`portrait.*`；扩展名支持 `.png`、`.jpg`、`.bmp`、`.webp`。
+- 导入 `.svpk` / `.sfpk` 时会一并提取上述图片文件。
+- 已安装的 `.sfpk` 声库在发现歌手时会自动重新解密并按角色整理一次，用于修复旧版导入留下的错误布局。
+- SynthV 歌手使用哑 OTO，避免宿主把所有音素判为 `Oto not found`，从而恢复正常音素显示和渲染。
+- SynthV 歌手发现只走内置 provider，避免同一文件夹被重复识别。
 
-## Current Status
+### RVC 歌手
 
-This is a developer preview. The tables describe the current source and packaging configuration;
-**integration does not mean every device, model, or accelerator has been tested**.
+- 支持 RVC 声库包（`.zip` / `.rvc.zip`）导入。
+- 支持在设备上把 `.pth` 转换为 ONNX 并安装为歌手；需要同目录下的特征编码器、索引等配套文件。
+- RVC 支持随主程序提供，不依赖独立插件 DLL。
 
-### Platform matrix
+### 构建与签名
 
-| Target | Configured release architectures | Status |
-| --- | --- | --- |
-| Windows | x64, ARM64 | Desktop host; x64 local build, native loading and GAME inference verified. |
-| Android | ARM64 (`arm64-v8a`), x64 (`x86_64`) | Minimum Android 7 / API 24; ARM64 and x64 local APK builds verified. |
-| Linux | x64, ARM64 | Desktop host and release jobs configured; use a matching Linux build host. |
-| macOS | x64, ARM64 | Desktop host and release jobs configured; build on macOS. |
-| iOS | ARM64 device IPA; ARM64 and x64 simulator builds configured | .NET 10 host and unsigned IPA build are configured with iOS 15.1 minimum. Full runtime and device behavior still need validation. Requires macOS/Xcode for development. |
-| Browser / WebAssembly | Browser host exists | Experimental; Dummy audio output, no complete singing synthesis runtime integration. |
+- Android 构建由 [`.github/workflows/plusopsv-apk.yml`](.github/workflows/plusopsv-apk.yml) 触发，实际构建流程在 [`.github/workflows/build-android.yml`](.github/workflows/build-android.yml)。
+- 当前工作流产物为 Android arm64 APK。
+- 发布签名使用仓库 Actions Secrets：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。keystore 不提交进仓库。
+- 启用发布签名后的 APK 使用固定发布密钥签名。设备上如果装过 debug 签名版本或旧密钥版本，需要先卸载再安装。
 
-Windows x86 and Android x86/ARM32 have some project/toolchain mappings but are not part of the current release matrix.
-Frameworks and minimum OS versions are defined by the host projects; architectures above follow the
-[release workflow](.github/workflows/build-all-platforms.yml).
+## 已知限制
 
-### Feature matrix
+- Flat 加密封装和配置解析依赖当前实现；不同版本的 `.sfpk` 可能失败，导入时会返回错误。
+- 解密后仍需引擎支持对应的 DNNI 架构；不能保证所有 SynthV 声库都可用。
+- `.pth` 转换需要配套模型文件，耗时取决于设备和模型大小。
+- 目前主要验证环境为 Android 14 arm64；其他 Android 版本和 ABI 未完整验证。
+- 本 README 由 AI 撰写；实际行为以仓库代码、构建日志和真机测试为准。
 
-**Integrated** means the application or native dependency is wired in. **Conditional** means external models,
-tools, drivers or compatible hardware are required. **Experimental** means integration or end-to-end validation
-is incomplete. **Unavailable** means the feature is not exposed or its required native runtime is not bundled.
+## 来源与许可
 
-| Feature | Windows | Android | Linux | macOS | iOS | Browser |
-| --- | --- | --- | --- | --- | --- | --- |
-| Shared project / piano-roll editor | Integrated | Integrated | Integrated | Integrated | Experimental | Experimental |
-| Built-in phonemizers | Integrated | Integrated | Integrated | Integrated | Experimental; reflection-based creation needs device validation | Experimental |
-| Desktop workspace, persistent inspectors and tool manager | Integrated; local checks below | Uses mobile presentation | Integrated; host verification pending | Integrated; host verification pending | Uses mobile presentation | Uses mobile presentation |
-| Audio playback | Integrated | Integrated | Integrated | Integrated | Experimental (AVAudioEngine) | Unavailable (Dummy output) |
-| Built-in worldline / WORLDLINE-R synthesis | Integrated | Integrated; page-size limitation below | Integrated | Integrated | Integrated in the native build; on-device synthesis still needs validation | Unavailable |
-| External UTAU resampler / wavtool programs | Conditional: matching Windows tools | No desktop executable compatibility guarantee | Native resamplers conditional; Windows tools experimental through Wine; native external wavtools unavailable | Native resamplers conditional; Windows tools experimental through Wine; native external wavtools unavailable | Unavailable | Unavailable |
-| ONNX Runtime CPU inference | Integrated | Integrated (Android AAR) | Integrated | Integrated | iOS XCFramework is packaged; model inference still needs device validation | Unavailable in the current host |
-| ONNX hardware acceleration | Conditional: DirectML | Conditional: NNAPI | Conditional: CUDA + cuDNN | Conditional: CoreML | Conditional: CoreML; device validation pending | Unavailable |
-| DiffSinger / Vogen model-based synthesis | Conditional | Conditional | Conditional | Conditional | Experimental | Unavailable |
-| HifiSampler renderer | Conditional | Conditional | Conditional | Conditional | Experimental | Unavailable |
-| GAME note extraction: ONNX | Conditional | Conditional | Conditional | Conditional | Conditional, CPU/CoreML; device validation pending | Unavailable (entry hidden) |
-| RMVPE pitch curve after note extraction | Conditional (`rmvpe`) | Conditional (`rmvpe`) | Conditional (`rmvpe`) | Conditional (`rmvpe`) | Conditional (`rmvpe`); device validation pending | Unavailable |
-| GAME note extraction: GGML | Conditional, CPU | Conditional, CPU | Conditional, CPU | Conditional, CPU | Unavailable (native runtime not packaged) | Unavailable |
-| GGML Vulkan / CUDA / Metal acceleration | Not delivered by default | Not delivered by default | Not delivered by default | Not delivered by default | Unavailable | Unavailable |
-| Voicebank / `.oudep` dependency installation | Integrated | Integrated; storage permission required | Integrated | Integrated | Experimental | Experimental filesystem integration |
-| Additional Core engines (ENUNU, VOICEVOX, NEUTRINO) | Conditional; external engine required, not verified here | Not verified | Conditional; external engine required, not verified here | Conditional; external engine required, not verified here | ENUNU/VOICEVOX unavailable (local server); NEUTRINO ONNX conditional, runtime validation pending | Not integrated |
-
-Model-based renderers require the appropriate voicebank and auxiliary models. HifiSampler additionally requires
-its vocoder dependency package. A renderer appearing in the registry does not certify an external engine's
-availability on the target OS. Phonemizers and renderers inherited from Core can have their own dependencies.
-
-### Desktop workspace
-
-Windows, Linux and macOS hosts reference a separate `OpenUtauMobile.DesktopUI` assembly. The desktop
-workspace combines menus and transport, arrangement, piano roll, parameter/phoneme lanes, a persistent Track → Notes → Phoneme inspector column and a separate mixer window. Panel sizes and window state are saved separately
-from projects; View → Reset Layout restores defaults. Mobile hosts retain their existing navigation and
-share editing surfaces, gestures, commands and note-property validation with desktop. View → Mixer opens the desktop mixer at its usable minimum size. Mobile's mixer opens from the sliders button
-next to Save. Desktop navigation uses the top menus, and all panel dividers use one grip style. Either the arrangement or piano roll can be collapsed completely. The mixer window shares the active project. Desktop dialogs use separate owned windows, and the bottom editing lane can fill the piano-roll area. The menu shares the title-bar row where the platform supports it.
-
-Desktop's Notes tool combines click/box selection, note movement and edge resizing. Double-click adds a
-note or edits lyrics inline; Ctrl/Cmd-click toggles selection, Shift-click adds selection and middle-drag pans.
-Panning and zooming preserve playback position; clicking or dragging either ruler seeks; arrangement clips and editing canvases do not seek. The help bar follows the selected piano tool. Stop reveals its configured return position in both desktop viewports.
-The separate Tuning tool exposes pitch anchors; clicking the small vibrato icon below a note enables or disables vibrato and shows its controls when enabled. Desktop defaults to advanced phoneme editing. Pitch drawing remains a third tool.
-Mobile retains its touch editing modes.
-
-Desktop uses native file dialogs in Debug and Release. Existing USTX files save in place; unnamed,
-template and imported projects use Save As. Utilities open in owned windows and retain the active editor session; Escape and the native window close button return to it. Batch and bulk lyric editing are available in the Edit menu; desktop bulk lyrics target only selected notes. Singer and renderer choices use dropdowns, phonemizers use an anchored search/language picker, and individual lyrics/phonemes edit inline over their canvas labels. File contains recent projects, templates and recovery. Desktop always starts on Home.
-
-The Tools manager installs files or complete folders, preserving companion files, and exposes Classic
-renderer selections in the Track inspector. Tool discovery is not execution verification. Dropping a singer archive opens installation, audio imports into the project, and a tool starts its installation workflow; ambiguous executables ask for resampler/wavtool classification. Linux/macOS
-native resamplers require execute permission; Windows programs require a configured Wine executable
-and remain experimental. Native external wavtools are unavailable on these platforms because the
-existing engine generates Windows batch scripts. Builtin tools remain the defaults.
-
-Tool installation, removal, Wine changes and rescanning are serialized and queued until the active
-project closes. This conservative boundary avoids modifying tool registries during background rendering
-without changing upstream engine code. Queued operations can be cancelled. Tools referenced by the
-active project cannot be uninstalled.
-
-Local desktop checks cover Windows compilation, Android ARM64 compilation, offscreen desktop/mobile
-layouts, simulated keyboard and mouse interactions, inspector validation/undo, navigation lifecycle,
-file identity and companion-file installation. Actual builtin worldline and single-note straycat-rs/convergence renders using a synthetic
-voicebank produced non-silent audio from paths containing spaces and non-ASCII characters. Concurrent
-straycat-rs `G0` invocations reproduced a feature-cache EOF race; this requires a separate upstream
-rendering review. These checks
-do not establish native dialog interaction, OS drag-and-drop, real touch/device behavior, Linux/macOS
-execution, Wine execution or general compatibility with third-party external tool combinations.
-
-See [desktop architecture and verification](docs/DESKTOP_UI.md) for implementation boundaries.
-
-### Hardware acceleration
-
-- **ONNX:** the current [provider selector](OpenUtau.Core/Util/Onnx.cs) offers DirectML on Windows,
-  NNAPI on Android, CoreML on macOS and iOS, and CUDA on Linux when CUDA and cuDNN are detected.
-  Availability also depends on the packaged ONNX Runtime, device drivers and model operators. Selecting a
-  provider does not establish that every operation executes on the GPU/NPU or that it is faster than CPU.
-- **GAME ONNX:** uses this ONNX configuration. Its encoder explicitly uses CPU when CoreML is selected;
-  the other model sessions use the selected provider.
-- **GAME GGML:** default builds use CPU on all four integrated platforms. ONNX settings do not control GGML.
-  Upstream GPU build options exist, but GPU runtime packaging and device inference have not been validated
-  for this integration. Installing an `.oudep` containing a desktop executable does not enable GPU execution.
-- **worldline:** the bundled path is native CPU synthesis, independent of both inference backends.
-  UI graphics acceleration is also separate from singing synthesis and model inference.
-
-### GAME note extraction
-
-Select one audio clip and choose **Note extraction** from its context menu. The dialog shows model dependency
-status, language and decoding options, plus ONNX batch limits. Use the ONNX or GGML button to start.
-Optional RMVPE pitch extraction requires the `rmvpe` dependency (`rmvpe.onnx`); its checkbox is disabled when missing.
-It adds a pitch-deviation curve to the extracted notes. Batch settings affect ONNX only.
-The result is added to a new track and can be undone in one operation. Empty results, cancellation and failures
-create no track. Backend selection is explicit; a missing backend does not silently switch to the other one.
-
-Install models through the application's dependency manager:
-
-| Backend | Dependency package | Expected files |
-| --- | --- | --- |
-| ONNX | `game`, from [GAME releases](https://github.com/openvpi/GAME/releases/tag/oudep) | `config.json`, `encoder.onnx`, `segmenter.onnx`, `estimator.onnx`, `bd2dur.onnx` |
-| GGML | `game-ggml-medium`, GAME GGML `.oudep` from [game.cpp releases](https://github.com/KakaruHayate/game.cpp/releases) | Exactly one compatible `.gguf` model in the installed package tree. If this package is absent, the legacy `game` directory is checked. |
-
-Models are separate from application builds. Mobile uses its own in-process `opum_game` library, not the desktop
-CLI from a model package. To test extraction, use a short vocal clip first; recognition quality and memory use
-vary with the input and model. See [implementation details](native/game/README.md) for chunking and cancellation.
-
-### Verification and known limits
-
-For the current native integration, local checks on Windows have covered default Debug native loading,
-Windows x64 Release publish, actual GGUF inference, and Android ARM64/x64 APK builds. SDK and NDK in separate
-Windows directories were also tested. Android APK checks confirm the expected GAME ABI is packaged.
-These checks do **not** establish Android device inference, debugger attachment, GPU performance, or successful
-execution of all GitHub-hosted jobs. Check the actual workflow runs for CI results.
-
-The iOS build workflow publishes an unsigned ARM64 IPA and checks the minimum iOS version, USTX document
-registration, and background-audio declaration in its `Info.plist`. Document import, audio routes, synthesis,
-and ONNX/CoreML inference require device validation.
-
-The new Android GAME libraries use 16 KB alignment. Existing dependencies can still emit `XA0141`:
-`libworldline.so` in the ARM64 build and `libSDL3.so` in the x64 build were observed with this warning.
-The whole APK is therefore not certified for 16 KB page-size devices.
-
-Developer references: [environment setup and debugging](CONTRIBUTING.md),
-[architecture boundaries](docs/ARCHITECTURE.md), [platform integration](docs/PLATFORMS.md),
-and [GAME native maintenance](native/game/README.md).
-
----
-
-## Contributing
-
-Contributions are WELCOME!
-
-Please read the [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to contribute.
-
----
-
-## Reporting Issues
-
-When reporting bugs, please provide:
-
-* Device model
-* OS version (Whether is HarmonyOS or Android)
-* App version
-* Reproduction steps
-* Screenshots or screen recordings
-* Logs if available
-
----
-
-## Android Log Collection
-When encountering unexpected exits or crashes on Android, collecting logs can help identify the root cause.
-
-### Using adb logcat
-
-If you have Android platform tools installed:
-
-```bash
-adb logcat > log.txt
-```
-
-Reproduce the issue, then stop recording and upload the log file. Recommended to filter out personal information before sharing.
-
----
-
-## Special Thanks
-
-* [MysticILD](https://github.com/MysticILD) for earlier contributions (adding support for the HifiSampler resampler, vibrato and pitch anchor mode implementation, and finishing multi-selection mode. Provided full English, Ukrainian, and Russian localizations).
-
----
-
-## License
-
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
-
-This project also includes third-party code with their own licenses. See [Third Party Notices](THIRD_PARTY_NOTICES.md) for details.
-
-## Building and debugging
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) for a Windows computer: tool installation, Windows debugging,
-Android SDK/NDK/JDK setup, device connection and Rider debugging. Native GAME compilation is part of the normal
-project build. Support and accelerator status are listed in the matrices above.
+- 源项目：[vocoder712/OpenUtauMobile](https://github.com/vocoder712/OpenUtauMobile)
+- 本仓库保留源项目的 Apache-2.0 许可及第三方声明；详见 [`LICENSE`](LICENSE) 和 [`licenses/`](licenses/)。
