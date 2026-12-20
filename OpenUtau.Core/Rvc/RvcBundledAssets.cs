@@ -1,6 +1,13 @@
 // 共享的内置资源：内容编码器体积大，全部歌手共用一份，按需从插件资源解包到数据目录。
 
 using OpenUtau.Core;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RvcVoice;
 

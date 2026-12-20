@@ -84,6 +84,9 @@
             <LastGenOutput>VogenRes.Designer.cs</LastGenOutput>
         </EmbeddedResource>
         <EmbeddedResource Include="Js\Template\*" LogicalName="Js.Template.%(Filename)%(Extension)"/>
+        <!-- RVC 内置内容编码器与 ONNX 模板 -->
+        <EmbeddedResource Include="Rvc\Feature\feature.part*" LogicalName="RvcVoice.Feature.%(Filename)%(Extension)"/>
+        <EmbeddedResource Include="Rvc\Templates\tpl-v2-*.onnx" LogicalName="RvcVoice.Templates.%(Filename)%(Extension)"/>
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="SDL3-CS" Version="3.4.14" />

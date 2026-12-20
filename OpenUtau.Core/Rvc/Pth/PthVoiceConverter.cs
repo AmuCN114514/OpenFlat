@@ -3,8 +3,14 @@ using System.Collections.Immutable;
 using System.Reflection;
 using System.Text.Json;
 using OpenUtau.Core;
-using OpenUtauMobile.Plugin.Abstractions;
 using RvcVoice.Pth;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RvcVoice;
 
@@ -37,14 +43,13 @@ internal static class PthVoiceConverter
         var (tensors, meta) = TorchCheckpoint.Load(pthPath);
         if (tensors.Count == 0)
         {
-            throw new SingerInstallException("amucn.rvcvoice.pth.empty", "这个 .pth 里没有权重。");
+            throw new InvalidOperationException("这个 .pth 里没有权重。");
         }
 
         int sampleRate = ReadSampleRate(meta);
         if (!supportedRates.Contains(sampleRate))
         {
-            throw new SingerInstallException("amucn.rvcvoice.pth.rate",
-                $"只支持 32k / 40k / 48k 的模型（读到 {sampleRate}）。");
+            throw new InvalidOperationException($"只支持 32k / 40k / 48k 的模型（读到 {sampleRate}）。");
         }
         bool hasF0 = ReadFlag(meta, "f0");
         string version = ReadString(meta, "version") is { Length: > 0 } v ? v : "v2";
@@ -63,8 +68,7 @@ internal static class PthVoiceConverter
         missing = result.Missing;
         if (missing.Count > 0)
         {
-            throw new SingerInstallException("amucn.rvcvoice.pth.map",
-                $"有 {missing.Count} 个权重对不上模板（{string.Join(", ", missing.Take(3))}），这个模型的架构可能不是标准 v2。");
+            throw new InvalidOperationException($"有 {missing.Count} 个权重对不上模板（{string.Join(", ", missing.Take(3))}），这个模型的架构可能不是标准 v2。");
         }
         SelfCheck(result.Model, info);
         return result.Model;
@@ -127,8 +131,7 @@ internal static class PthVoiceConverter
         }
         catch (Exception exception)
         {
-            throw new SingerInstallException("amucn.rvcvoice.pth.selfcheck",
-                "模型自检失败，可能不是标准的 v2 带 f0 模型：" + exception.Message, exception);
+            throw new InvalidOperationException("模型自检失败，可能不是标准的 v2 带 f0 模型：" + exception.Message, exception);
         }
     }
 
@@ -208,7 +211,7 @@ internal static class PthVoiceConverter
         using Stream? stream = assembly.GetManifestResourceStream(name);
         if (stream == null)
         {
-            throw new SingerInstallException("amucn.rvcvoice.pth.template", $"安装包缺少模板 {name}。");
+            throw new InvalidOperationException($"安装包缺少模板 {name}。");
         }
         using MemoryStream buffer = new();
         stream.CopyTo(buffer);

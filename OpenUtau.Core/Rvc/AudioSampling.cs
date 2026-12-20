@@ -1,5 +1,12 @@
 // 采样率转换：只用线性插值与抽取平均，避免为一次推理引入额外重采样库。
 // 质量取舍写在注释里，后续若听感不够再换 polyphase。
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RvcVoice
 {

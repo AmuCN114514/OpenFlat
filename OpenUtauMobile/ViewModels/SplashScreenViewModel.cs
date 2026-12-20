@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -25,7 +26,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
     private const int SimulatedDelayMs = 2000;
     private readonly CancellationTokenSource _cts = new();
 
-    [Reactive] public string InitState { get; set; } = "OpenUtau Mobile";
+    [Reactive] public string InitState { get; set; } = "OpenFlat";
     [Reactive] public double ProgressPercent { get; set; }
 
     public string Version { get; }
@@ -109,6 +110,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 DocManager.Inst.PluginFileFilter = path =>
                     PluginActivationService.ShouldLoadFile(path) && SingerPluginService.ShouldLoadFile(path);
                 SingerPluginService.EnsureContractsLoaded();
+                RemoveLegacyBuiltInPlugins();
                 DocManager.Inst.Initialize(mainThread, mainScheduler);
                 GlobalErrorSubscriber.Instance.Register();
                 Log.Information("DocManager初始化完成");
@@ -199,12 +201,28 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
         // 在SplashScreen页面禁用返回操作
     }
 
+    /// <summary>旧版内置插件现已并入宿主；清掉 Plugins 目录里残留的旧 DLL，避免重复注册。</summary>
+    private static void RemoveLegacyBuiltInPlugins()
+    {
+        try
+        {
+            string directory = PathManager.Inst.PluginsPath;
+            foreach (string name in new[] { "OpenSV.SynthV2", "AmuCN.RvcVoice" })
+            foreach (string extension in new[] { ".dll", ".pdb" })
+            {
+                string file = Path.Combine(directory, name + extension);
+                if (File.Exists(file)) File.Delete(file);
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.Warning(exception, "Failed to remove legacy built-in plugins");
+        }
+    }
+
     private static void EnsureBuiltinLoaded()
     {
         Assembly.Load("OpenUtauMobile.Plugin.Renderers");
-        Assembly.Load("OpenSV.SynthV2");
-        // 随包分发的歌手插件需要显式载入，Core 才能在扫描外部渲染器时看到它。
-        Assembly.Load("AmuCN.RvcVoice");
 
         if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
         {

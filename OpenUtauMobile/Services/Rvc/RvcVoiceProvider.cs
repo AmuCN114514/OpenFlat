@@ -3,6 +3,12 @@
 using System.Collections.Immutable;
 using System.IO;
 using OpenUtauMobile.Plugin.Abstractions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RvcVoice
 {

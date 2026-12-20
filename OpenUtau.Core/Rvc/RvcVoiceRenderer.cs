@@ -9,14 +9,18 @@ using OpenUtau.Core;
 using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using Serilog;
+using System;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
 
 namespace RvcVoice
 {
     /// <summary>RVC 声库的乐句渲染器。</summary>
-    [Renderer(RvcVoiceIds.Renderer, (USingerType)RvcVoiceIds.BridgeValue)]
+    [Renderer(RvcVoiceIds.Renderer, USingerType.Rvc)]
     public sealed class RvcVoiceRenderer : IRenderer
     {
-        public USingerType SingerType => (USingerType)RvcVoiceIds.BridgeValue;
+        public USingerType SingerType => USingerType.Rvc;
 
         public bool SupportsRenderPitch => false;
 

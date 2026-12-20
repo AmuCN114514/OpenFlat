@@ -33,9 +33,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenUtauMobile.DesktopUI", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenUtauMobile.Plugin.Abstractions", "OpenUtauMobile.Plugin.Abstractions\OpenUtauMobile.Plugin.Abstractions.csproj", "{CCE36B7B-66C7-4C10-A819-CB23490885B5}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plugins", "plugins", "{07D57EEB-2F50-60C4-C011-FE4FA775C9A8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RvcVoice", "plugins\RvcVoice\RvcVoice.csproj", "{852229E0-3FEA-4A0D-BB70-757984A2600C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -191,24 +189,11 @@ Global
 		{CCE36B7B-66C7-4C10-A819-CB23490885B5}.Release|x64.Build.0 = Release|Any CPU
 		{CCE36B7B-66C7-4C10-A819-CB23490885B5}.Release|x86.ActiveCfg = Release|Any CPU
 		{CCE36B7B-66C7-4C10-A819-CB23490885B5}.Release|x86.Build.0 = Release|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Debug|x64.Build.0 = Debug|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Debug|x86.Build.0 = Debug|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Release|x64.ActiveCfg = Release|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Release|x64.Build.0 = Release|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Release|x86.ActiveCfg = Release|Any CPU
-		{852229E0-3FEA-4A0D-BB70-757984A2600C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{852229E0-3FEA-4A0D-BB70-757984A2600C} = {07D57EEB-2F50-60C4-C011-FE4FA775C9A8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {83CB65B8-011F-4ED7-BCD3-A6CFA935EF7E}

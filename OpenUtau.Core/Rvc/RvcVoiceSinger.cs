@@ -6,6 +6,12 @@ using System.Text.Json;
 using OpenUtau.Classic;
 using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RvcVoice
 {
@@ -154,7 +160,7 @@ namespace RvcVoice
             : RvcVoiceIds.Plugin + "/" + manifest.Id;
 
         public override string Name => manifest.Name;
-        public override USingerType SingerType => (USingerType)RvcVoiceIds.BridgeValue;
+        public override USingerType SingerType => USingerType.Rvc;
         public override string BasePath => directory;
         public override string Location => directory;
         public override string Author => manifest.Author;

@@ -7,6 +7,8 @@ using System.Threading;
 using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Plugin.Abstractions;
+using OpenSV.SynthV2;
+using RvcVoice;
 
 namespace OpenUtauMobile.Services.SingerPlugins
 {
@@ -111,15 +113,31 @@ namespace OpenUtauMobile.Services.SingerPlugins
                 new("builtin:voicevox", USingerType.Voicevox, "VOICEVOX", [Renderers.VOICEVOX], Renderers.VOICEVOX),
                 new("builtin:neutrino", USingerType.Neutrino, "NEUTRINO", [Renderers.NEUTRINO], Renderers.NEUTRINO),
                 new("builtin:synthv", USingerType.SynthV, "SynthV", [Renderers.SYNTHV], Renderers.SYNTHV),
+                new(RvcVoiceIds.SingerType, USingerType.Rvc, "RVC", [Renderers.RVC], Renderers.RVC,
+                    Color: new SingerTypeColor(0x00fbcd31, 0x00ffd75e),
+                    LocalizedNames: ImmutableDictionary<string, string>.Empty.Add("zh-CN", "RVC").Add("en-US", "RVC")),
             ];
             RegisteredSingerType[] types = descriptors.Select(descriptor => new RegisteredSingerType("opum.builtin", descriptor)).ToArray();
+            (ISingerPackageInstaller Instance, string PluginId)[] builtinInstallers =
+            [
+                (new SvpkInstaller(), "opensv.synthv2"),
+                (new SynthVFlatInstaller(), "opensv.synthv2"),
+                (new RvcVoiceInstaller(), "amucn.rvcvoice"),
+                (new PthInstaller(), "amucn.rvcvoice"),
+            ];
+            RegisteredSingerProvider[] providers =
+            [
+                new("opensv.synthv2", SynthVIds.Provider, [SynthVIds.SingerType], new SynthVProvider()),
+                new("amucn.rvcvoice", RvcVoiceIds.Provider, [RvcVoiceIds.SingerType], new RvcVoiceProvider()),
+            ];
             return new(
                 ImmutableDictionary<string, SingerPluginDescriptor>.Empty.WithComparers(StringComparer.Ordinal)
                     .Add("opum.builtin", new("opum.builtin", "OpenUtau Mobile")),
                 types.ToImmutableDictionary(type => type.Descriptor.Id, StringComparer.Ordinal),
                 types.ToImmutableDictionary(type => type.Descriptor.BridgeValue),
-                ImmutableDictionary<string, RegisteredSingerProvider>.Empty.WithComparers(StringComparer.Ordinal),
-                ImmutableDictionary<string, RegisteredSingerInstaller>.Empty.WithComparers(StringComparer.Ordinal),
+                providers.ToImmutableDictionary(provider => provider.Id, StringComparer.Ordinal),
+                builtinInstallers.Select(item => new RegisteredSingerInstaller(item.PluginId, item.Instance.Descriptor, item.Instance))
+                    .ToImmutableDictionary(installer => installer.Descriptor.Id, StringComparer.Ordinal),
                 ImmutableDictionary<string, RegisteredSingerPlugin>.Empty.WithComparers(StringComparer.Ordinal));
         }
     }

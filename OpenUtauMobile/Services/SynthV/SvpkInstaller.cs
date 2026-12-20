@@ -4,6 +4,13 @@ using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using OpenUtauMobile.Plugin.Abstractions;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace OpenSV.SynthV2;
 
@@ -11,9 +18,9 @@ namespace OpenSV.SynthV2;
 public sealed class SvpkInstaller : ISingerPackageInstaller
 {
     public SingerInstallerDescriptor Descriptor => new(
-        Id: PluginEntry.InstallerId,
+        Id: SynthVIds.Installer,
         DisplayName: "SynthV",
-        SingerTypeIds: ImmutableArray.Create(PluginEntry.SingerTypeId),
+        SingerTypeIds: ImmutableArray.Create(SynthVIds.SingerType),
         Extensions: ImmutableArray.Create(".svpk"));
 
     public ValueTask<ISingerInstallSession> CreateSessionAsync(SingerInstallContext context, CancellationToken cancellationToken)
@@ -24,9 +31,9 @@ public sealed class SvpkInstaller : ISingerPackageInstaller
 public sealed class SynthVFlatInstaller : ISingerPackageInstaller
 {
     public SingerInstallerDescriptor Descriptor => new(
-        Id: PluginEntry.FlatInstallerId,
+        Id: SynthVIds.FlatInstaller,
         DisplayName: "SynthV Flat",
-        SingerTypeIds: ImmutableArray.Create(PluginEntry.SingerTypeId),
+        SingerTypeIds: ImmutableArray.Create(SynthVIds.SingerType),
         Extensions: ImmutableArray.Create(".sfpk"));
 
     public ValueTask<ISingerInstallSession> CreateSessionAsync(SingerInstallContext context, CancellationToken cancellationToken)
@@ -51,7 +58,7 @@ internal sealed class Session : ISingerInstallSession
     {
         this.context = context;
         this.flat = flat;
-        installerId = flat ? PluginEntry.FlatInstallerId : PluginEntry.InstallerId;
+        installerId = flat ? SynthVIds.FlatInstaller : SynthVIds.Installer;
     }
 
     public async ValueTask<InstallView> AnalyzeAsync(IProgress<InstallProgress> progress, CancellationToken cancellationToken)
@@ -288,7 +295,7 @@ internal sealed class Session : ISingerInstallSession
 
         planId = Guid.NewGuid();
         targetId = target.Id;
-        singers = ImmutableArray.Create(new SingerReference(PluginEntry.ProviderId, destination));
+        singers = ImmutableArray.Create(new SingerReference(SynthVIds.Provider, destination));
         requiredBytes = Directory.EnumerateFiles(context.Workspace.GetPath(StageRelative),
             "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
         progress.Report(new InstallProgress(InstallPhase.Preparing, "准备安装"));

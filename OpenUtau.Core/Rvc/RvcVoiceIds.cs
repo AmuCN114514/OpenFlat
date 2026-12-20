@@ -2,6 +2,13 @@
 // 这些数值会被写入 ustx（歌手 Id）与插件装配，改动前请阅读 plans 文档的版本矩阵一节。
 
 using System.Text.Json.Serialization;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace RvcVoice
 {

@@ -1,7 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using OpenUtau.Api;
 using OpenUtau.Core.Ustx;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace OpenSV.SynthV2;
 
