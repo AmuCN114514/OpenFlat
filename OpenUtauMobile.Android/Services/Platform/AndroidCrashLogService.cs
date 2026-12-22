@@ -123,7 +123,7 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
 
         string traceStatus = CollectTrace(exitInfo, recordDirectory);
         StringBuilder report = new();
-        report.AppendLine("OpenUtau Mobile Android 异常退出记录");
+        report.AppendLine("OpenFlat Android 异常退出记录");
         report.AppendLine($"采集时间（UTC）: {DateTimeOffset.UtcNow:O}");
         report.AppendLine($"退出时间（UTC）: {exitTime:O}");
         report.AppendLine($"退出时间（本地）: {exitTime.ToLocalTime():O}");
@@ -324,7 +324,7 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
     private void WriteCollectionStatus(string message, long processedTimestamp)
     {
         StringBuilder status = new();
-        status.AppendLine("OpenUtau Mobile Android 崩溃记录采集状态");
+        status.AppendLine("OpenFlat Android 崩溃记录采集状态");
         status.AppendLine($"采集级别: {GetCollectionTier()}");
         status.AppendLine($"结果: {message}");
         status.AppendLine($"已处理的最后退出时间戳: {processedTimestamp}");

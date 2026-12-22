@@ -10,7 +10,7 @@ namespace OpenUtau.Core.SynthV {
         [JsonProperty("name")]            public string Name         { get; set; } = "Unknown";
         [JsonProperty("version")]         public string Version      { get; set; } = string.Empty;
         [JsonProperty("vendor")]          public string Vendor       { get; set; } = string.Empty;
-        [JsonProperty("language")]        public string Language     { get; set; } = "english";
+        [JsonProperty("language")]        public string Language     { get; set; } = "japanese";
         [JsonProperty("phoneset")]        public string Phoneset     { get; set; } = "xsampa";
         [JsonProperty("support_languages")]
         public List<string> SupportLanguages { get; set; } = new();

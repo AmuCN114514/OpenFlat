@@ -132,7 +132,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
             ];
             return new(
                 ImmutableDictionary<string, SingerPluginDescriptor>.Empty.WithComparers(StringComparer.Ordinal)
-                    .Add("opum.builtin", new("opum.builtin", "OpenUtau Mobile")),
+                    .Add("opum.builtin", new("opum.builtin", "OpenFlat")),
                 types.ToImmutableDictionary(type => type.Descriptor.Id, StringComparer.Ordinal),
                 types.ToImmutableDictionary(type => type.Descriptor.BridgeValue),
                 providers.ToImmutableDictionary(provider => provider.Id, StringComparer.Ordinal),

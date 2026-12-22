@@ -44,6 +44,7 @@ namespace OpenUtau.Core.SynthV {
                 positionMs  = phrase.positionMs,
                 leadingMs   = phrase.leadingMs,
                 estimatedLengthMs = phrase.durationMs + phrase.leadingMs,
+                samples = Array.Empty<float>(),
             };
         }
 
@@ -173,19 +174,26 @@ namespace OpenUtau.Core.SynthV {
         private static string BuildDurationRequest(RenderPhrase phrase, string defaultLanguage) {
             var notePhones = new Dictionary<int, List<string>>();
             foreach (var phone in phrase.phones) {
-                if (string.IsNullOrWhiteSpace(phone.phoneme) || phone.phoneme == "+") continue;
+                var symbols = ToSynthVPhone(phone.phoneme, defaultLanguage);
+                if (symbols.Count == 0) continue;
                 if (!notePhones.TryGetValue(phone.noteIndex, out var list)) {
                     list = new List<string>();
                     notePhones[phone.noteIndex] = list;
                 }
-                list.Add(phone.phoneme);
+                list.AddRange(symbols);
             }
 
-            var entries = new List<(double DurationMs, int Tone, List<string> Phones)>();
+            string language = SvPhonemes.DetectLanguage(
+                notePhones.Values.SelectMany(item => item), defaultLanguage);
+
+            var entries = new List<(double DurationMs, int Tone, List<string> Phones, string Language)>();
             for (int i = 0; i < phrase.notes.Length; i++) {
                 var note = phrase.notes[i];
                 if (notePhones.TryGetValue(i, out var phones) && phones.Count > 0) {
-                    entries.Add((note.durationMs, note.tone, phones));
+                    string noteLanguage = SvPhonemes.TryParseTag(note.lyric, out string tagged, out _)
+                        ? tagged
+                        : SvPhonemes.DetectLanguage(phones, language);
+                    entries.Add((note.durationMs, note.tone, phones, noteLanguage));
                 } else if (entries.Count > 0 && (note.lyric ?? string.Empty).StartsWith("+")) {
                     var last = entries[entries.Count - 1];
                     last.DurationMs += note.durationMs;
@@ -197,7 +205,7 @@ namespace OpenUtau.Core.SynthV {
             foreach (var entry in entries) {
                 var phonemesArr = new JArray(entry.Phones.Select(p => (JToken)p));
                 notes.Add(new JObject {
-                    ["language"] = defaultLanguage,
+                    ["language"] = entry.Language,
                     ["duration"] = Math.Max(0.01, entry.DurationMs / 1000.0),
                     ["tone"]     = entry.Tone,
                     ["phones"]   = phonemesArr,
@@ -205,6 +213,15 @@ namespace OpenUtau.Core.SynthV {
             }
 
             return new JObject { ["notes"] = notes }.ToString(Formatting.None);
+        }
+
+        /// <summary>宿主音素器已经给出 SynthV 音素；假名（默认音素器）在这里兜底转换。</summary>
+        private static IReadOnlyList<string> ToSynthVPhone(string phoneme, string language) {
+            if (string.IsNullOrWhiteSpace(phoneme) || phoneme == "+") return Array.Empty<string>();
+            if (SvPhonemes.TryParseTag(phoneme, out var tagged, out var body))
+                return SvPhonemes.ConvertByLanguage(body, tagged);
+            if (!SvPhonemes.IsAscii(phoneme)) return SvPhonemes.Japanese(phoneme);
+            return new[] { phoneme };
         }
 
         private static string BuildRenderRequest(List<DurationPhone> phones, float[] pitchMidi) {

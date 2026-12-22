@@ -1,12 +1,12 @@
-﻿# Contributing to OpenUtau Mobile
+﻿# Contributing to OpenFlat
 
 [简体中文](../CONTRIBUTING.md) | **English**
 
-Thank you for your interest in contributing to OpenUtau Mobile!
+Thank you for your interest in contributing to OpenFlat!
 
 Contributions of all kinds are welcome, including code, bug fixes, documentation, translations, UI/UX improvements, testing, and technical discussions.
 
-OpenUtau Mobile is currently under active development. Architecture, APIs, and platform-specific implementations may change frequently, so please keep changes focused and coordinate large changes before investing significant work.
+OpenFlat is currently under active development. Architecture, APIs, and platform-specific implementations may change frequently, so please keep changes focused and coordinate large changes before investing significant work.
 
 ## Ways to contribute
 
@@ -190,13 +190,13 @@ support; a successful build only validates compilation and packaging.
 
 ### `dev`
 
-`dev` is the main development and integration branch for OpenUtau Mobile V2.
+`dev` is the main development and integration branch for OpenFlat V2.
 
 Normal contributions should target this branch.
 
 ### `master`
 
-`master` contains the legacy generation of OpenUtau Mobile.
+`master` contains the legacy generation of OpenFlat.
 
 It is not the base branch for normal V2 development.
 
@@ -219,7 +219,7 @@ In particular:
 
 ## Commit messages
 
-OpenUtau Mobile follows a lightweight form of the Conventional Commits convention.
+OpenFlat follows a lightweight form of the Conventional Commits convention.
 
 Preferred format:
 
@@ -428,7 +428,7 @@ AI tools can assist development, not replace review and engineering judgment.
 
 ## Upstream synchronization
 
-OpenUtau Mobile periodically synchronizes code from the upstream OpenUtau repository.
+OpenFlat periodically synchronizes code from the upstream OpenUtau repository.
 
 Upstream synchronization is a repository maintenance operation and is different from normal feature development.
 
@@ -451,7 +451,7 @@ version formulas in documentation.
 
 When reporting a reproducible bug, include as much relevant information as possible:
 
-* OpenUtau Mobile version or commit;
+* OpenFlat version or commit;
 * device model;
 * operating system and version;
 * affected platform;
@@ -473,7 +473,7 @@ Start logging, reproduce the issue, stop logging, and remove personal or unrelat
 
 ## Licensing
 
-By contributing to OpenUtau Mobile, you agree that your contributions will be distributed under the repository's applicable license.
+By contributing to OpenFlat, you agree that your contributions will be distributed under the repository's applicable license.
 
 Do not submit code, assets, libraries, models, or other materials unless they can legally be included and redistributed by the project.
 

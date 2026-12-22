@@ -104,8 +104,8 @@ public sealed class OpenUtauDocumentsProvider : DocumentsProvider
         {
             DocumentsContract.Root.ColumnRootId => RootId,
             DocumentsContract.Root.ColumnDocumentId => RootDocumentId,
-            DocumentsContract.Root.ColumnTitle => "OpenUtau Mobile",
-            DocumentsContract.Root.ColumnSummary => "OpenUtau Mobile 私有数据目录",
+            DocumentsContract.Root.ColumnTitle => "OpenFlat",
+            DocumentsContract.Root.ColumnSummary => "OpenFlat 私有数据目录",
             DocumentsContract.Root.ColumnFlags => (int)flags,
             DocumentsContract.Root.ColumnMimeTypes => "*/*",
             DocumentsContract.Root.ColumnIcon => iconResource == 0 ? null : iconResource,
@@ -638,7 +638,7 @@ public sealed class OpenUtauDocumentsProvider : DocumentsProvider
     }
 
     private static string GetDisplayName(ResolvedDocument document) =>
-        document.IsRoot ? "OpenUtau Mobile 应用数据" : document.RelativePath[(document.RelativePath.LastIndexOf('/') + 1)..];
+        document.IsRoot ? "OpenFlat 应用数据" : document.RelativePath[(document.RelativePath.LastIndexOf('/') + 1)..];
 
     private static string GetMimeType(string path)
     {

@@ -361,7 +361,7 @@ namespace OpenUtau.Core.Util {
             public string RecoveryPath = string.Empty;
             public bool DetachPianoRoll = true;
 
-            #region OpenUtau Mobile 特定选项
+            #region OpenFlat 特定选项
             /// <summary>RVC 歌手使用的中文引导声库目录；空表示不使用。</summary>
             public string RvcGuideChinese = string.Empty;
 

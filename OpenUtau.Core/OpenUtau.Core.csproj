@@ -87,6 +87,12 @@
         <!-- RVC 内置内容编码器与 ONNX 模板 -->
         <EmbeddedResource Include="Rvc\Feature\feature.part*" LogicalName="RvcVoice.Feature.%(Filename)%(Extension)"/>
         <EmbeddedResource Include="Rvc\Templates\tpl-v2-*.onnx" LogicalName="RvcVoice.Templates.%(Filename)%(Extension)"/>
+        <!-- SynthV 渲染器的语言检测/音素转换资源（与内置音素器共用源文件） -->
+        <EmbeddedResource Include="..\OpenUtau.Plugin.Builtin\Resources\japanese-hira2romaji.txt" Link="SynthV\Resources\japanese-hira2romaji.txt" />
+        <EmbeddedResource Include="..\OpenUtau.Plugin.Builtin\Resources\japanese-romaji.txt" Link="SynthV\Resources\japanese-romaji.txt" />
+        <EmbeddedResource Include="..\OpenUtau.Plugin.Builtin\Resources\mandarin-xsampa.txt" Link="SynthV\Resources\mandarin-xsampa.txt" />
+        <EmbeddedResource Include="..\OpenUtau.Plugin.Builtin\Resources\english-arpabet-phones.txt" Link="SynthV\Resources\english-arpabet-phones.txt" />
+        <EmbeddedResource Include="..\OpenUtau.Plugin.Builtin\Resources\cmudict.txt" Link="SynthV\Resources\cmudict.txt" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="SDL3-CS" Version="3.4.14" />

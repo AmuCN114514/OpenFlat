@@ -34,7 +34,7 @@ namespace OpenUtau.Core.SynthV {
         public SynthVVoice? Voice => voice;
 
         /// <summary>Default language from voice.json (e.g. "english", "japanese").</summary>
-        public string DefaultLanguage => voice?.Language ?? "english";
+        public string DefaultLanguage => voice?.Language ?? "japanese";
 
         // ── private state ─────────────────────────────────────────────────────
 

@@ -1,18 +1,18 @@
-﻿# 参与 OpenUtau Mobile 贡献
+﻿# 参与 OpenFlat 贡献
 
 **简体中文** | [English](docs/CONTRIBUTING.en-US.md)
 
-感谢你对 OpenUtau Mobile 的关注！
+感谢你对 OpenFlat 的关注！
 
 我们欢迎各种形式的贡献，包括代码、Bug 修复、文档、翻译、UI/UX 改进、测试以及技术讨论等。
 
-OpenUtau Mobile 目前仍处于活跃开发阶段，项目架构、API 和平台相关实现可能会不断调整。因此，请尽量保持每次修改的目标明确、范围集中。对于较大的功能或架构调整，建议在投入大量开发工作前先进行讨论。
+OpenFlat 目前仍处于活跃开发阶段，项目架构、API 和平台相关实现可能会不断调整。因此，请尽量保持每次修改的目标明确、范围集中。对于较大的功能或架构调整，建议在投入大量开发工作前先进行讨论。
 
 ---
 
 ## 贡献方式
 
-你可以通过以下方式参与 OpenUtau Mobile：
+你可以通过以下方式参与 OpenFlat：
 
 * 修复 Bug；
 * 实现新功能；
@@ -95,7 +95,7 @@ dotnet restore OpenUtauMobile.Windows/OpenUtauMobile.Windows.csproj
 dotnet run --project OpenUtauMobile.Windows/OpenUtauMobile.Windows.csproj -c Debug
 ```
 
-出现应用窗口即完成第一次启动。这里启动的是 OpenUtau Mobile 的 Windows 宿主。
+出现应用窗口即完成第一次启动。这里启动的是 OpenFlat 的 Windows 宿主。
 只做 Windows 开发时，按项目恢复即可；在根目录直接执行 `dotnet restore` 会处理整个解决方案，
 可能要求安装 Android、iOS 或浏览器等无关工作负载。
 
@@ -249,7 +249,7 @@ dotnet publish OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-ar
 
 ### `dev`
 
-`dev` 是 OpenUtau Mobile V2 当前的主要开发和集成分支。
+`dev` 是 OpenFlat V2 当前的主要开发和集成分支。
 
 正常贡献都应该基于 `dev` 开发，并向 `dev` 提交 Pull Request。
 
@@ -257,7 +257,7 @@ dotnet publish OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-ar
 
 ### `master`
 
-`master` 保存 OpenUtau Mobile 的旧版本代码。
+`master` 保存 OpenFlat 的旧版本代码。
 
 它不是 V2 日常开发使用的基础分支。
 
@@ -280,7 +280,7 @@ dotnet publish OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj -c Release -r ios-ar
 
 ## Commit Message 规范
 
-OpenUtau Mobile 使用轻量的 **Conventional Commits** 风格。
+OpenFlat 使用轻量的 **Conventional Commits** 风格。
 
 推荐格式：
 
@@ -534,7 +534,7 @@ AI 工具可以开发，但不能替代代码审查和工程判断。
 
 # 同步主线内核
 
-OpenUtau Mobile 会定期从上游 OpenUtau 仓库同步代码。
+OpenFlat 会定期从上游 OpenUtau 仓库同步代码。
 
 **上游同步属于仓库维护操作，与普通 Feature 开发不同。**
 
@@ -548,7 +548,7 @@ OpenUtau Mobile 会定期从上游 OpenUtau 仓库同步代码。
 
 ## UI 本地化
 
-OpenUtau Mobile 的 UI 本地化资源位于 `dev` 分支的以下目录：
+OpenFlat 的 UI 本地化资源位于 `dev` 分支的以下目录：
 
 ```text
 OpenUtauMobile/Assets/Lang/
@@ -716,7 +716,7 @@ Français
 
 新增或修改 UI 翻译后，应至少：
 
-- 构建并启动 OpenUtau Mobile；
+- 构建并启动 OpenFlat；
 - 在设置中切换到目标语言；
 - 检查主要页面是否能够正常显示；
 - 检查是否出现未翻译的 localization key；
@@ -776,7 +776,7 @@ string saveText = L.S("Editor.Save");
 
 提交可复现的 Bug 时，请尽量提供：
 
-* OpenUtau Mobile 版本或 commit；
+* OpenFlat 版本或 commit；
 * 设备型号；
 * 操作系统及版本；
 * 受影响的平台；
@@ -807,7 +807,7 @@ adb logcat > log.txt
 
 ## 许可证
 
-向 OpenUtau Mobile 提交贡献，即表示你同意你的贡献按照本仓库适用的许可证进行发布。
+向 OpenFlat 提交贡献，即表示你同意你的贡献按照本仓库适用的许可证进行发布。
 
 请不要提交无法合法包含或重新分发的：
 

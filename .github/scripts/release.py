@@ -426,7 +426,7 @@ class Transaction:
         if mode != "none":
             notes = "\n\n".join(filter(None, [os.environ.get("CUSTOM_NOTES"), self.release_notes(tag, releases)]))
         annotation = self.api("POST", "git/tags", {
-            "tag": tag, "message": f"OpenUtau Mobile {tag[1:]}\n\n{self.identity}:{mode}",
+            "tag": tag, "message": f"OpenFlat {tag[1:]}\n\n{self.identity}:{mode}",
             "object": self.source, "type": "commit",
         })
         self.api("POST", "git/refs", {"ref": f"refs/tags/{tag}", "sha": annotation["sha"]})
@@ -434,7 +434,7 @@ class Transaction:
             print(f"已创建 Tag：{tag}", flush=True)
             return
         release = self.api("POST", "releases", {
-            "tag_name": tag, "target_commitish": self.source, "name": f"OpenUtau Mobile {tag[1:]}",
+            "tag_name": tag, "target_commitish": self.source, "name": f"OpenFlat {tag[1:]}",
             "body": f"{notes}\n\n{self.pending}", "draft": True,
         })
         release_path = f"releases/{release['id']}"
