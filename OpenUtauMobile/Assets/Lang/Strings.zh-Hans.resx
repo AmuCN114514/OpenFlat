@@ -1028,7 +1028,7 @@
     <value>关于</value>
   </data>
   <data name="Options.About.Desc" xml:space="preserve">
-    <value>版本、许可证、致谢</value>
+    <value>版本、许可证</value>
   </data>
   <data name="Options.Toast.HelpNotImpl" xml:space="preserve">
     <value>帮助与教程页面尚未实现</value>
@@ -1100,7 +1100,7 @@
     <value>引用的外部库与贡献者</value>
   </data>
   <data name="About.Contribute" xml:space="preserve">
-    <value>帮助 OpenUtau Mobile 变得更好</value>
+    <value>帮助OpenFlat做的更好</value>
   </data>
   <data name="About.Contribute.Desc" xml:space="preserve">
     <value>反馈 Bug | 功能建议 | 贡献代码</value>

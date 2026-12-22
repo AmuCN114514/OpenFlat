@@ -951,7 +951,7 @@
     <value>Про програму</value>
   </data>
   <data name="Options.About.Desc" xml:space="preserve">
-    <value>Версія, ліцензія, подяки</value>
+    <value>Версія, ліцензія</value>
   </data>
   <data name="Options.Toast.HelpNotImpl" xml:space="preserve">
     <value>Сторінку довідки ще не реалізовано</value>
@@ -1023,7 +1023,7 @@
     <value>Сторонні бібліотеки та учасники</value>
   </data>
   <data name="About.Contribute" xml:space="preserve">
-    <value>Допоможіть покращити OpenUtau Mobile</value>
+    <value>Допоможіть покращити OpenFlat</value>
   </data>
   <data name="About.Contribute.Desc" xml:space="preserve">
     <value>Повідомити про помилку | Запропонувати функцію | Зробити внесок у код</value>

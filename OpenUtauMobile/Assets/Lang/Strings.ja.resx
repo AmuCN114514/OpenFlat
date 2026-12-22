@@ -1028,7 +1028,7 @@
     <value>このアプリについて</value>
   </data>
   <data name="Options.About.Desc" xml:space="preserve">
-    <value>バージョン、ライセンス、クレジット</value>
+    <value>バージョン、ライセンス</value>
   </data>
   <data name="Options.Toast.HelpNotImpl" xml:space="preserve">
     <value>ヘルプページは未実装です</value>
@@ -1100,7 +1100,7 @@
     <value>使用した外部ライブラリと貢献者</value>
   </data>
   <data name="About.Contribute" xml:space="preserve">
-    <value>OpenUtau Mobile をより良くする</value>
+    <value>OpenFlat をより良くする</value>
   </data>
   <data name="About.Contribute.Desc" xml:space="preserve">
     <value>バグ報告 | 機能提案 | コード貢献</value>

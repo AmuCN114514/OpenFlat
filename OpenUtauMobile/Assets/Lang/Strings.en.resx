@@ -1028,7 +1028,7 @@
     <value>About</value>
   </data>
   <data name="Options.About.Desc" xml:space="preserve">
-    <value>Version, license, credits</value>
+    <value>Version, license</value>
   </data>
   <data name="Options.Toast.HelpNotImpl" xml:space="preserve">
     <value>Help page not implemented yet</value>
@@ -1100,7 +1100,7 @@
     <value>External libraries and contributors</value>
   </data>
   <data name="About.Contribute" xml:space="preserve">
-    <value>Help improve OpenUtau Mobile</value>
+    <value>Help make OpenFlat better</value>
   </data>
   <data name="About.Contribute.Desc" xml:space="preserve">
     <value>Report Bugs | Feature Requests | Contribute Code</value>

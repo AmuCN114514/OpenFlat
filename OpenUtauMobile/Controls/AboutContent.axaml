@@ -25,12 +25,11 @@
             <Setter Property="Margin" Value="0,12,0,0" />
             <Setter Property="Padding" Value="{x:Static foundation:LayoutTokens.InsetM}" />
         </Style>
-        <Style Selector="Button.AboutVersion">
+        <Style Selector="Border.AboutVersion">
             <Setter Property="Grid.ColumnSpan" Value="2" />
             <Setter Property="MinHeight" Value="264" />
             <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXXXXXL}" />
             <Setter Property="Background" Value="{DynamicResource Sem.Color.Primary}" />
-            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnPrimary}" />
         </Style>
         <Style Selector="Border.AboutVersionBody">
             <Setter Property="Padding" Value="{x:Static foundation:LayoutTokens.InsetL}" />
@@ -62,7 +61,7 @@
             <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyLSize}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <Style Selector="Button.AboutVersion TextBlock.AboutCaption, Button.AboutVersion TextBlock.AboutValue">
+        <Style Selector="Border.AboutVersion TextBlock.AboutCaption, Border.AboutVersion TextBlock.AboutValue">
             <Setter Property="TextWrapping" Value="NoWrap" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
@@ -158,7 +157,7 @@
                 <Setter Property="Width" Value="44" />
                 <Setter Property="Height" Value="44" />
             </Style>
-            <Style Selector="Button.AboutVersion">
+            <Style Selector="Border.AboutVersion">
                 <Setter Property="Grid.ColumnSpan" Value="1" />
                 <Setter Property="Grid.RowSpan" Value="2" />
             </Style>
@@ -168,12 +167,6 @@
                 <Setter Property="Margin" Value="0" />
             </Style>
         </ContainerQuery>
-        <Style Selector="Button.AboutVersion.hasUpdate TextBlock.ProductNumber">
-            <Setter Property="FontSize" Value="36" />
-        </Style>
-        <Style Selector="Button.AboutVersion.hasUpdate TextBlock.ProductBuild">
-            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.HeadlineMSize}" />
-        </Style>
     </UserControl.Styles>
 
     <!-- 规格卡片与项目链接共用限宽，窄窗口使用可用内容宽度。 -->
@@ -195,51 +188,20 @@
 
         <!-- 版本主卡在宽屏跨两行，内核和插件兼容性排列在右侧。 -->
         <Grid Classes="AboutSpecs" ColumnDefinitions="1.2*,*" RowDefinitions="Auto,Auto,Auto">
-            <Button Classes="AboutCard AboutVersion" Classes.hasUpdate="{Binding HasAvailableUpdate}"
-                    Padding="0" Click="OnVersionCardClick" AutomationProperties.Name="{Binding UpdateStatusText}">
-                <Panel>
-                    <!-- 版本号与构建号各自成组，更新摘要独立占用底部空间。 -->
-                    <Border Classes="AboutVersionBody">
-                        <Grid RowDefinitions="*,Auto" RowSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
-                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
-                                <StackPanel Classes="AboutVersionMetric">
-                                    <Grid ColumnDefinitions="*,2*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                        <TextBlock Classes="AboutCaption" VerticalAlignment="Bottom"
-                                                   Text="{DynamicResource About.Version}" />
-                                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
-                                              ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                            <TextBlock Classes="AboutCaption" Text="{Binding UpdateStatusText}"
-                                                        TextAlignment="Right" />
-                                            <iconPacks:PackIconPhosphorIcons Grid.Column="1" Kind="{Binding UpdateStatusIcon}"
-                                                IsVisible="{Binding !IsCheckingUpdate}"
-                                                Width="{x:Static semantic:IconTokens.Small}" Height="{x:Static semantic:IconTokens.Small}"
-                                                VerticalAlignment="Top" Foreground="{DynamicResource Sem.Color.OnPrimary}" />
-                                        </Grid>
-                                    </Grid>
-                                    <TextBlock Classes="ProductNumber" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" />
-                                </StackPanel>
-                                <StackPanel Classes="AboutVersionMetric">
-                                    <TextBlock Classes="AboutCaption" Text="{DynamicResource About.BuildNumber}" />
-                                    <TextBlock Classes="ProductBuild" Text="{Binding BuildNumber}" />
-                                </StackPanel>
-                            </StackPanel>
-                            <StackPanel Grid.Row="1" IsVisible="{Binding HasAvailableUpdate}"
-                                        Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                <Border Height="1" Opacity="0.32" Background="{DynamicResource Sem.Color.OnPrimary}" />
-                                <TextBlock Classes="AboutCaption" Text="{DynamicResource About.Update.Found}" />
-                                <TextBlock Classes="AboutValue" Text="{Binding AvailableUpdate}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                    <!-- 覆盖在卡片底部内边缘，显隐时不占正文行。 -->
-                    <ProgressBar IsVisible="{Binding IsCheckingUpdate}" IsIndeterminate="{Binding IsCheckingUpdate}"
-                                 IsHitTestVisible="False" VerticalAlignment="Bottom" Margin="24,0,24,8"
-                                 Height="4" MinWidth="0" BorderThickness="0"
-                                 CornerRadius="{x:Static foundation:ShapeTokens.CornerFull}"
-                                 Background="Transparent"
-                                 Foreground="{DynamicResource Sem.Color.OnPrimary}" />
-                </Panel>
-            </Button>
+            <Border Classes="AboutVersion" TextElement.Foreground="{DynamicResource Sem.Color.OnPrimary}">
+                <Border Classes="AboutVersionBody">
+                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                        <StackPanel Classes="AboutVersionMetric">
+                            <TextBlock Classes="AboutCaption" Text="{DynamicResource About.Version}" />
+                            <TextBlock Classes="ProductNumber" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" />
+                        </StackPanel>
+                        <StackPanel Classes="AboutVersionMetric">
+                            <TextBlock Classes="AboutCaption" Text="{DynamicResource About.BuildNumber}" />
+                            <TextBlock Classes="ProductBuild" Text="{Binding BuildNumber}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Border>
             <Button Classes="AboutCard AboutSpec AboutCore" Command="{Binding OpenCoreSourceCommand}"
                     AutomationProperties.Name="{DynamicResource About.CoreVersion}">
                 <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
@@ -271,7 +233,7 @@
         </Grid>
 
         <!-- 四项构建元数据共用一张规格表，窄时逐行阅读，宽时两列对齐。 -->
-        <Button Classes="AboutCard AboutBuildDetails" Click="OnCardClick"
+        <Button Classes="AboutCard AboutBuildDetails"
                 AutomationProperties.Name="{DynamicResource About.BuildInformation}">
             <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
                 <TextBlock Classes="AboutLabel" Text="{DynamicResource About.BuildInformation}" />
@@ -309,7 +271,7 @@
                         <TextBlock Classes="AboutValue" Text="{DynamicResource About.ProjectHome}" />
                         <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                   TextTrimming="CharacterEllipsis" Text="github.com/vocoder712/OpenUtauMobile" />
+                                   TextTrimming="CharacterEllipsis" Text="https://github.com/AmuCN114514/OpenFlat/" />
                     </StackPanel>
                     <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
                 </Grid>
@@ -324,20 +286,6 @@
                         <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
                                    TextTrimming="CharacterEllipsis" Text="Apache-2.0" />
-                    </StackPanel>
-                    <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
-                </Grid>
-            </Button>
-            <Button Classes="OptionEntry AboutLink" Command="{Binding OpenCreditsCommand}">
-                <Grid Classes="AboutLinkLayout" ColumnDefinitions="Auto,*,Auto">
-                    <Border Classes="AboutLinkIcon">
-                        <iconPacks:PackIconPhosphorIcons Kind="Heart" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Classes="AboutValue" Text="{DynamicResource About.Credits}" />
-                        <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
-                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                   TextTrimming="CharacterEllipsis" Text="{DynamicResource About.Credits.Desc}" />
                     </StackPanel>
                     <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
                 </Grid>
