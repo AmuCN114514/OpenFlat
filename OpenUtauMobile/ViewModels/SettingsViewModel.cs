@@ -27,6 +27,7 @@ using OpenUtauMobile.Services.Performance;
 using OpenUtauMobile.Storage;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Platform;
+using RvcVoice;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using Serilog;
@@ -817,14 +818,11 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         try
         {
             List<(string Language, RvcGuideOption Option)> candidates = new();
-            foreach (USinger singer in SingerManager.Inst.Singers.Values)
+            foreach (RvcGuideCandidate guide in RvcGuideScanner.Scan(PathManager.Inst.SingersPaths))
             {
-                if (singer.SingerType is not (USingerType.Classic or USingerType.DiffSinger)) continue;
-                string? language = LanguageOf(singer);
+                string? language = LanguageOf(guide);
                 if (language == null) continue;
-                string location = singer.Location;
-                if (string.IsNullOrEmpty(location) || !Directory.Exists(location)) continue;
-                candidates.Add((language, new RvcGuideOption($"{singer.LocalizedName}", location)));
+                candidates.Add((language, new RvcGuideOption(guide.Name, guide.Directory)));
             }
 
             Fill(RvcChineseGuides, candidates.Where(item => item.Language == "zh").Select(item => item.Option),
@@ -860,9 +858,9 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     }
 
     /// <summary>按音素器类型名判断语言；跨语言音素器（xx to xx）返回空。</summary>
-    private static string? LanguageOf(USinger singer)
+    private static string? LanguageOf(RvcGuideCandidate guide)
     {
-        string name = singer.DefaultPhonemizer ?? string.Empty;
+        string name = guide.DefaultPhonemizer ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name)) return null;
         // 先排除跨语言：ENtoJA / KOtoJA 这类不参与归类。
         if (name.Contains("toJA", StringComparison.Ordinal) || name.Contains("toEN", StringComparison.Ordinal) ||
@@ -880,7 +878,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             name.Contains("CpV", StringComparison.Ordinal) ||
             name.Contains("VCCV", StringComparison.Ordinal)) return "en";
         // 没有声明音素器（常见于没有 character.yaml 的旧声库）：看 oto.ini 里的假名。
-        return InferLanguageFromOto(singer.Location);
+        return InferLanguageFromOto(guide.Directory);
     }
 
     /// <summary>没有音素器信息时按 oto 别名推断语言：有假名判日文，否则按 UTAU 常见默认归日文。</summary>

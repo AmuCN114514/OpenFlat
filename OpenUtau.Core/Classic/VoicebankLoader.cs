@@ -108,8 +108,21 @@ namespace OpenUtau.Classic {
             if (!string.IsNullOrEmpty(bankConfig?.TextFileEncoding)) {
                 encoding = Encoding.GetEncoding(bankConfig.TextFileEncoding);
             }
-            using (var stream = File.OpenRead(filePath)) {
-                ParseCharacterTxt(voicebank, stream, filePath, basePath, encoding);
+            if (File.Exists(filePath)) {
+                using (var stream = File.OpenRead(filePath)) {
+                    ParseCharacterTxt(voicebank, stream, filePath, basePath, encoding);
+                }
+            } else if (File.Exists(yamlFile)) {
+                // 只有 character.yaml 的 UTAU 声库（没有 character.txt）也要能加载。
+                voicebank.BasePath = basePath;
+                voicebank.File = filePath;
+                voicebank.TextFileEncoding = encoding;
+                voicebank.Id = Path.GetRelativePath(basePath, dir);
+                voicebank.Name = $"No Name ({voicebank.Id})";
+            } else {
+                using (var stream = File.OpenRead(filePath)) {
+                    ParseCharacterTxt(voicebank, stream, filePath, basePath, encoding);
+                }
             }
             if (bankConfig != null) {
                 ApplyConfig(voicebank, bankConfig);

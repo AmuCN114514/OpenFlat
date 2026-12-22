@@ -135,8 +135,8 @@ namespace RvcVoice
         static ClassicSinger? TryLoad(string candidate)
         {
             string characterTxt = Path.Combine(candidate, VoicebankLoader.kCharTxt);
-            string otoIni = Path.Combine(candidate, VoicebankLoader.kOtoIni);
-            if (!File.Exists(characterTxt) || !File.Exists(otoIni))
+            string characterYaml = Path.Combine(candidate, VoicebankLoader.kCharYaml);
+            if (!File.Exists(characterTxt) && !File.Exists(characterYaml))
             {
                 return null;
             }
@@ -144,6 +144,10 @@ namespace RvcVoice
             {
                 var bank = new Voicebank { File = characterTxt, BasePath = candidate };
                 VoicebankLoader.LoadVoicebank(bank);
+                if (bank.OtoSets.Count == 0)
+                {
+                    return null;
+                }
                 var singer = new ClassicSinger(bank);
                 singer.EnsureLoaded();
                 return singer;

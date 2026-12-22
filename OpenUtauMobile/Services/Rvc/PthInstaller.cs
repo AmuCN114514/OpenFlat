@@ -315,34 +315,10 @@ internal sealed class PthInstaller : ISingerPackageInstaller
         private void CollectGuides()
         {
             int index = 0;
-            foreach (SingerRoot root in context.SingerRoots)
+            foreach (RvcGuideCandidate guide in RvcGuideScanner.Scan(
+                context.SingerRoots.Select(root => root.Path)))
             {
-                if (!Directory.Exists(root.Path))
-                {
-                    continue;
-                }
-                IEnumerable<Voicebank> banks;
-                try
-                {
-                    banks = new VoicebankLoader(root.Path).SearchAll();
-                }
-                catch (Exception exception)
-                {
-                    context.Log.Write(new PluginDiagnostic("amucn.rvcvoice.pth.guide-scan", exception.Message,
-                        PluginDiagnosticSeverity.Warning, Location: root.Path), exception);
-                    continue;
-                }
-                foreach (Voicebank bank in banks)
-                {
-                    string location = Path.GetDirectoryName(bank.File) ?? string.Empty;
-                    if (!File.Exists(Path.Combine(location, VoicebankLoader.kOtoIni)) ||
-                        File.Exists(Path.Combine(location, RvcVoiceIds.ManifestFileName)))
-                    {
-                        continue;
-                    }
-                    string label = string.IsNullOrWhiteSpace(bank.Name) ? Path.GetFileName(location) : bank.Name;
-                    guides.Add(($"g{index++}", location, label));
-                }
+                guides.Add(($"g{index++}", guide.Directory, guide.Name));
             }
         }
 
