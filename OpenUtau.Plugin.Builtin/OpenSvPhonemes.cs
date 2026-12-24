@@ -285,17 +285,41 @@ public sealed class OpenSvPhonemeDictionary
 /// <summary>OpenSV 音素器的公共基类。</summary>
 public abstract class OpenSvPhonemizerBase : Phonemizer
 {
-    private OpenSvPhonemeDictionary? dictionary;
+    private readonly Dictionary<string, OpenSvPhonemeDictionary> dictionaries = new(StringComparer.Ordinal);
     private readonly object gate = new();
 
-    protected abstract OpenSvPhonemeDictionary CreateDictionary();
+    protected abstract string DefaultLanguage { get; }
 
-    private OpenSvPhonemeDictionary Dictionary()
+    private OpenSvPhonemeDictionary? DictionaryFor(string language)
     {
         lock (gate)
         {
-            dictionary ??= CreateDictionary();
+            if (dictionaries.TryGetValue(language, out var dictionary)) return dictionary;
+            dictionary = CreateDictionary(language);
+            if (dictionary != null) dictionaries[language] = dictionary;
             return dictionary;
+        }
+    }
+
+    private static OpenSvPhonemeDictionary? CreateDictionary(string language)
+    {
+        switch (language)
+        {
+            case "japanese":
+                var japanese = new OpenSvPhonemeDictionary();
+                japanese.LoadJapaneseKana();
+                japanese.Load("japanese-romaji-phones.txt", "japanese-romaji.txt");
+                return japanese;
+            case "mandarin":
+                var mandarin = new OpenSvPhonemeDictionary();
+                mandarin.LoadMandarin("mandarin-xsampa-phones.txt", "mandarin-xsampa.txt", "cedict.txt");
+                return mandarin;
+            case "english":
+                var english = new OpenSvPhonemeDictionary();
+                english.LoadCmudict("english-arpabet-phones.txt", "cmudict.txt");
+                return english;
+            default:
+                return null;
         }
     }
 
@@ -305,13 +329,29 @@ public abstract class OpenSvPhonemizerBase : Phonemizer
         Note? nextNeighbour, Note[] prevs)
     {
         var note = notes[0];
-        var dict = Dictionary();
+        string language = DefaultLanguage;
+        string lyric = note.lyric ?? string.Empty;
+        bool tagged = OpenUtau.Core.SynthV.SvPhonemes.TryParseTag(
+            lyric, out var taggedLanguage, out var taggedBody);
+        if (tagged)
+        {
+            language = taggedLanguage;
+            lyric = taggedBody;
+        }
+
         string[] phones;
         if (!string.IsNullOrWhiteSpace(note.phoneticHint))
         {
-            if (!dict.ParseExplicit(note.phoneticHint, out phones)) phones = new[] { "pau" };
+            string hint = note.phoneticHint;
+            if (OpenUtau.Core.SynthV.SvPhonemes.TryParseTag(hint, out var hintLanguage, out var hintBody))
+            {
+                language = hintLanguage;
+                tagged = true;
+                hint = hintBody;
+            }
+            if (!TryExplicit(hint, language, tagged, out phones)) phones = new[] { "pau" };
         }
-        else if (!dict.Lookup(note.lyric ?? string.Empty, out phones))
+        else if (!TryLookup(lyric, language, tagged, out phones))
         {
             phones = new[] { "pau" };
         }
@@ -327,38 +367,71 @@ public abstract class OpenSvPhonemizerBase : Phonemizer
         }
         return new Result { phonemes = result };
     }
+
+    private bool TryLookup(string text, string language, bool tagged, out string[] phones)
+    {
+        var dictionary = DictionaryFor(language);
+        if (dictionary != null && dictionary.Lookup(text, out phones) && phones.Length > 0) return true;
+        phones = Array.Empty<string>();
+        if (tagged) return false;
+        foreach (string fallback in FallbackLanguages(text, language))
+        {
+            var alternate = DictionaryFor(fallback);
+            if (alternate != null && alternate.Lookup(text, out var result) && result.Length > 0)
+            {
+                phones = result;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool TryExplicit(string text, string language, bool tagged, out string[] phones)
+    {
+        var dictionary = DictionaryFor(language);
+        if (dictionary != null && dictionary.ParseExplicit(text, out phones) && phones.Length > 0) return true;
+        phones = Array.Empty<string>();
+        if (tagged) return false;
+        foreach (string fallback in FallbackLanguages(text, language))
+        {
+            var alternate = DictionaryFor(fallback);
+            if (alternate != null && alternate.ParseExplicit(text, out var result) && result.Length > 0)
+            {
+                phones = result;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static IEnumerable<string> FallbackLanguages(string text, string primary)
+    {
+        bool hasKana = text.Any(c => c >= '\u3040' && c <= '\u30ff');
+        bool hasHan = text.Any(c => c >= '\u3400' && c <= '\u9fff');
+        string preferred = hasKana ? "japanese" : hasHan ? "mandarin" : "english";
+        var result = new List<string>();
+        foreach (string language in new[] { preferred, "japanese", "mandarin", "english" })
+        {
+            if (language != primary && !result.Contains(language)) result.Add(language);
+        }
+        return result;
+    }
 }
 
 [Phonemizer("OpenSV Japanese", "OPENSV JA", "AmuCN", language: "JA")]
 public sealed class OpenSvJaPhonemizer : OpenSvPhonemizerBase
 {
-    protected override OpenSvPhonemeDictionary CreateDictionary()
-    {
-        var d = new OpenSvPhonemeDictionary();
-        d.LoadJapaneseKana();
-        d.Load("japanese-romaji-phones.txt", "japanese-romaji.txt");
-        return d;
-    }
+    protected override string DefaultLanguage => "japanese";
 }
 
 [Phonemizer("OpenSV Mandarin", "OPENSV ZH", "AmuCN", language: "ZH")]
 public sealed class OpenSvZhPhonemizer : OpenSvPhonemizerBase
 {
-    protected override OpenSvPhonemeDictionary CreateDictionary()
-    {
-        var d = new OpenSvPhonemeDictionary();
-        d.LoadMandarin("mandarin-xsampa-phones.txt", "mandarin-xsampa.txt", "cedict.txt");
-        return d;
-    }
+    protected override string DefaultLanguage => "mandarin";
 }
 
 [Phonemizer("OpenSV English", "OPENSV EN", "AmuCN", language: "EN")]
 public sealed class OpenSvEnPhonemizer : OpenSvPhonemizerBase
 {
-    protected override OpenSvPhonemeDictionary CreateDictionary()
-    {
-        var d = new OpenSvPhonemeDictionary();
-        d.LoadCmudict("english-arpabet-phones.txt", "cmudict.txt");
-        return d;
-    }
+    protected override string DefaultLanguage => "english";
 }

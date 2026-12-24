@@ -26,6 +26,7 @@ OpenFlat 是基于 [vocoder712/OpenUtauMobile](https://github.com/vocoder712/Ope
 - 模型角色从 `voice.nofs` 的配置读取，而不是按文件大小猜测：
   `base_model` → acoustic，`pitch_model` → vocoder，`timing_model` → duration，`f0_model` → f0。
 - 内置 SynthV 音素器（日语、中文、英文），随主程序加载。
+- 歌词支持 DiffSinger 风格的语言前缀，如 `ja/きょう`、`zh/你好`、`en/hello`；同一轨内可混用多种语言，未加前缀时按当前音素器的默认语言查找。
 - 支持声库头像和立绘。头像查找 `profile.*`、`icon.*`，立绘查找 `background.*`、`portrait.*`；扩展名支持 `.png`、`.jpg`、`.bmp`、`.webp`。
 - 导入 `.svpk` / `.sfpk` 时会一并提取上述图片文件。
 - 已安装的 `.sfpk` 声库在发现歌手时会自动重新解密并按角色整理一次，用于修复旧版导入留下的错误布局。
