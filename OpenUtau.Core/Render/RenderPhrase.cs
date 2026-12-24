@@ -209,6 +209,8 @@ namespace OpenUtau.Core.Render {
 
         internal readonly IRenderer renderer;
         public readonly string wavtool;
+        /// <summary>轨道所选音素器的语言标签；SynthV 渲染的默认语言。</summary>
+        public readonly string? phonemizerLanguage;
 
         /// <summary>
         /// The [startMs, endMs) range (absolute ms) of the rendered phrase
@@ -250,6 +252,7 @@ namespace OpenUtau.Core.Render {
             singer = source.Singer;
             renderer = source.Renderer;
             wavtool = source.Wavtool;
+            phonemizerLanguage = source.PhonemizerLanguage;
             timeAxis = source.Axis;
 
             Pipeline.NoteSource firstSourceNote = notesOf[phrasePhonemes.First().NoteIndex];

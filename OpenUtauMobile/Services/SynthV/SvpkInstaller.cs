@@ -33,8 +33,8 @@ public sealed class SynthVFlatInstaller : ISingerPackageInstaller
 {
     public SingerInstallerDescriptor Descriptor => new(
         Id: SynthVIds.FlatInstaller,
-        DisplayName: "SynthV Flat",
-        SingerTypeIds: ImmutableArray.Create(SynthVIds.SingerType),
+        DisplayName: "SV Flat",
+        SingerTypeIds: ImmutableArray.Create(SynthVIds.FlatSingerType),
         Extensions: ImmutableArray.Create(".sfpk"));
 
     public ValueTask<ISingerInstallSession> CreateSessionAsync(SingerInstallContext context, CancellationToken cancellationToken)
@@ -145,10 +145,14 @@ internal sealed class Session : ISingerInstallSession
         foreach (var entry in zip.Entries)
         {
             string entryName = entry.FullName.Replace('\\', '/');
-            if (entryName.Contains('/') || !SynthVImageFiles.IsKnownImageFile(entryName)) continue;
+            bool image = !entryName.Contains('/') && SynthVImageFiles.IsKnownImageFile(entryName);
+            bool isPhoneSet = entryName.StartsWith("phonesets/", StringComparison.OrdinalIgnoreCase);
+            if (!image && !isPhoneSet) continue;
+            if (entryName.EndsWith('/')) continue;
             string target = Path.Combine(stageDir, entryName);
             if (!Path.GetFullPath(target).StartsWith(Path.GetFullPath(stageDir), StringComparison.Ordinal))
                 continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             await ExtractEntryAsync(entry, target, progress, ct);
         }
 

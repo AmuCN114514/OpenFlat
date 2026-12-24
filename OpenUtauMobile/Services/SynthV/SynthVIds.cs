@@ -16,5 +16,6 @@ internal static class SynthVIds
     public const string Installer = PluginId + ":svpk";
     public const string FlatInstaller = PluginId + ":sfpk";
     public const string SingerType = "builtin:synthv";
+    public const string FlatSingerType = "builtin:synthvflat";
     public const string Provider = PluginId + ":provider";
 }

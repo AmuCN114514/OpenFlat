@@ -73,8 +73,8 @@ public sealed class TrackPreparationService : ReactiveObject
             }
             return prepared;
         });
-        Log.Information("轨道准备 Phonemizer：{Milliseconds:F2} ms，{Phonemizer}",
-            watch.Elapsed.TotalMilliseconds, result?.GetType().FullName ?? "无");
+        Log.Information("轨道准备 Phonemizer：{Milliseconds:F2} ms，{Phonemizer}，语言 {Language}",
+            watch.Elapsed.TotalMilliseconds, result?.GetType().FullName ?? "无", result?.Language ?? "无");
         return result;
     }
 

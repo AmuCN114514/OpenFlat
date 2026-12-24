@@ -17,7 +17,7 @@ internal sealed class SynthVProvider : ISingerProvider
 {
     public string Id => SynthVIds.Provider;
 
-    public ImmutableArray<string> SingerTypeIds => ImmutableArray.Create(SynthVIds.SingerType);
+    public ImmutableArray<string> SingerTypeIds => ImmutableArray.Create(SynthVIds.SingerType, SynthVIds.FlatSingerType);
 
     public ValueTask<SingerDiscoveryResult> DiscoverAsync(SingerDiscoveryContext context,
         IProgress<SingerDiscoveryProgress> progress, CancellationToken cancellationToken)

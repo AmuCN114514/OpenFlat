@@ -25,10 +25,11 @@ OpenFlat 是基于 [vocoder712/OpenUtauMobile](https://github.com/vocoder712/Ope
 - `.sfpk` 中的 `.dnni` 是 Flat 的 AES-256-CBC 信封；导入时自动解密为引擎可读的 DNNI v1/v2。
 - 模型角色从 `voice.nofs` 的配置读取，而不是按文件大小猜测：
   `base_model` → acoustic，`pitch_model` → vocoder，`timing_model` → duration，`f0_model` → f0。
-- 内置 SynthV 音素器（日语、中文、英文），随主程序加载。
-- 歌词支持 DiffSinger 风格的语言前缀，如 `ja/きょう`、`zh/你好`、`en/hello`；同一轨内可混用多种语言，未加前缀时按当前音素器的默认语言查找。
+- 内置 SynthV 音素器（日语、中文、英文），随主程序加载；拆分后的音素会在声库带有 `phonesets/` 时按该声库的 `.data`/`.txt` 音素表映射。
+- 歌词语言前缀与 DiffSinger 一致：没有前缀的音符使用轨道所选音素器的语言，不会自动猜测切换；单独给音符加前缀（如 `ja/きょう`、`zh/你好`、`en/hello`）只在该音符临时切换到该语言。
+- `.sfpk` 歌手类型显示为 `SV Flat`，`.svpk` 歌手类型显示为 `SynthV`。
 - 支持声库头像和立绘。头像查找 `profile.*`、`icon.*`，立绘查找 `background.*`、`portrait.*`；扩展名支持 `.png`、`.jpg`、`.bmp`、`.webp`。
-- 导入 `.svpk` / `.sfpk` 时会一并提取上述图片文件。
+- 导入 `.svpk` / `.sfpk` 时会一并提取上述图片文件和可选的 `phonesets/` 音素表。
 - 已安装的 `.sfpk` 声库在发现歌手时会自动重新解密并按角色整理一次，用于修复旧版导入留下的错误布局。
 - SynthV 歌手使用哑 OTO，避免宿主把所有音素判为 `Oto not found`，从而恢复正常音素显示和渲染。
 - SynthV 歌手发现只走内置 provider，避免同一文件夹被重复识别。

@@ -325,11 +325,166 @@ public sealed class OpenSvPhonemeDictionary
     }
 }
 
+/// <summary>声库 phonesets/*-phones.data 或 .txt 中声明的音素表。</summary>
+internal sealed class OpenSvVoicePhoneSet
+{
+    private readonly HashSet<string> symbols;
+    private readonly Dictionary<string, string> unifiedToSymbol;
+
+    public OpenSvVoicePhoneSet(IReadOnlyList<string> symbols, IReadOnlyList<string> unifiedSymbols)
+    {
+        this.symbols = new HashSet<string>(symbols, StringComparer.Ordinal);
+        unifiedToSymbol = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (int i = 0; i < symbols.Count && i < unifiedSymbols.Count; i++)
+        {
+            if (symbols[i].Length > 0 && unifiedSymbols[i].Length > 0)
+                unifiedToSymbol.TryAdd(unifiedSymbols[i], symbols[i]);
+        }
+    }
+
+    public string Map(string phone)
+    {
+        if (symbols.Contains(phone)) return phone;
+        return unifiedToSymbol.TryGetValue(phone, out var mapped) ? mapped : phone;
+    }
+}
+
+/// <summary>从 SynthV 声库 phonesets 目录加载的语言音素表。</summary>
+internal sealed class OpenSvVoicePhoneSets
+{
+    private readonly Dictionary<string, OpenSvVoicePhoneSet> languages;
+
+    private OpenSvVoicePhoneSets(Dictionary<string, OpenSvVoicePhoneSet> languages)
+    {
+        this.languages = languages;
+    }
+
+    public static OpenSvVoicePhoneSets? Load(string? location)
+    {
+        if (string.IsNullOrWhiteSpace(location)) return null;
+        string directory = Path.Combine(location, "phonesets");
+        if (!Directory.Exists(directory)) return null;
+
+        var dataFiles = new Dictionary<string, string>(StringComparer.Ordinal);
+        var textFiles = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(directory).OrderBy(item => item, StringComparer.Ordinal))
+            {
+                string name = Path.GetFileName(file).ToLowerInvariant();
+                string? language = LanguageOf(name);
+                if (language == null) continue;
+                if (name.EndsWith(".data", StringComparison.Ordinal)) dataFiles[language] = file;
+                else if (name.EndsWith(".txt", StringComparison.Ordinal)) textFiles.TryAdd(language, file);
+            }
+        }
+        catch
+        {
+            return null;
+        }
+
+        var result = new Dictionary<string, OpenSvVoicePhoneSet>(StringComparer.Ordinal);
+        foreach (var pair in dataFiles)
+        {
+            var set = ReadData(pair.Value);
+            if (set == null && textFiles.TryGetValue(pair.Key, out string? textPath)) set = ReadText(textPath);
+            if (set != null) result[pair.Key] = set;
+        }
+        foreach (var pair in textFiles)
+        {
+            if (result.ContainsKey(pair.Key)) continue;
+            var set = ReadText(pair.Value);
+            if (set != null) result[pair.Key] = set;
+        }
+        return result.Count == 0 ? null : new OpenSvVoicePhoneSets(result);
+    }
+
+    public string[] Apply(string language, string[] phones)
+    {
+        if (!languages.TryGetValue(language, out var set)) return phones;
+        var result = new string[phones.Length];
+        for (int i = 0; i < phones.Length; i++) result[i] = set.Map(phones[i]);
+        return result;
+    }
+
+    private static string? LanguageOf(string fileName)
+    {
+        string name = Path.GetFileNameWithoutExtension(fileName);
+        if (name.StartsWith("japanese", StringComparison.Ordinal)) return "japanese";
+        if (name.StartsWith("mandarin", StringComparison.Ordinal) ||
+            name.StartsWith("chinese", StringComparison.Ordinal)) return "mandarin";
+        if (name.StartsWith("english", StringComparison.Ordinal)) return "english";
+        if (name.StartsWith("cantonese", StringComparison.Ordinal)) return "cantonese";
+        if (name.StartsWith("spanish", StringComparison.Ordinal)) return "spanish";
+        if (name.StartsWith("korean", StringComparison.Ordinal)) return "korean";
+        return null;
+    }
+
+    private static OpenSvVoicePhoneSet? ReadData(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8);
+            ReadString(reader);
+            string[] symbols = ReadStringList(reader);
+            string[] categories = ReadStringList(reader);
+            string[] unified = ReadStringList(reader);
+            if (symbols.Length == 0 || categories.Length != symbols.Length) return null;
+            return new OpenSvVoicePhoneSet(symbols, unified);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static OpenSvVoicePhoneSet? ReadText(string path)
+    {
+        try
+        {
+            var symbols = new List<string>();
+            foreach (string line in File.ReadLines(path))
+            {
+                string trimmed = line.Trim();
+                if (trimmed.Length == 0 || trimmed.StartsWith('#')) continue;
+                string[] fields = trimmed.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (fields.Length > 0) symbols.Add(fields[0]);
+            }
+            return symbols.Count == 0 ? null : new OpenSvVoicePhoneSet(symbols, Array.Empty<string>());
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string ReadString(BinaryReader reader)
+    {
+        uint length = reader.ReadUInt32();
+        if (length > 65536) throw new InvalidDataException("phoneset string too long");
+        byte[] bytes = reader.ReadBytes(checked((int)length));
+        if (bytes.Length != length) throw new EndOfStreamException();
+        return System.Text.Encoding.UTF8.GetString(bytes);
+    }
+
+    private static string[] ReadStringList(BinaryReader reader)
+    {
+        uint count = reader.ReadUInt32();
+        if (count > 100000) throw new InvalidDataException("phoneset list too long");
+        var result = new string[count];
+        for (int i = 0; i < result.Length; i++) result[i] = ReadString(reader);
+        return result;
+    }
+}
+
 /// <summary>OpenSV 音素器的公共基类。</summary>
 public abstract class OpenSvPhonemizerBase : Phonemizer
 {
     private readonly Dictionary<string, OpenSvPhonemeDictionary> dictionaries = new(StringComparer.Ordinal);
     private readonly object gate = new();
+    private OpenSvVoicePhoneSets? voicePhoneSets;
+    private string? phoneSetLocation;
 
     protected abstract string DefaultLanguage { get; }
 
@@ -366,7 +521,16 @@ public abstract class OpenSvPhonemizerBase : Phonemizer
         }
     }
 
-    public override void SetSinger(USinger singer) { }
+    public override void SetSinger(USinger singer)
+    {
+        string? location = singer?.Location;
+        lock (gate)
+        {
+            if (location == phoneSetLocation) return;
+            phoneSetLocation = location;
+            voicePhoneSets = OpenSvVoicePhoneSets.Load(location);
+        }
+    }
 
     public override Result Process(Note[] notes, Note? prev, Note? next, Note? prevNeighbour,
         Note? nextNeighbour, Note[] prevs)
@@ -374,9 +538,7 @@ public abstract class OpenSvPhonemizerBase : Phonemizer
         var note = notes[0];
         string language = DefaultLanguage;
         string lyric = note.lyric ?? string.Empty;
-        bool tagged = OpenUtau.Core.SynthV.SvPhonemes.TryParseTag(
-            lyric, out var taggedLanguage, out var taggedBody);
-        if (tagged)
+        if (OpenUtau.Core.SynthV.SvPhonemes.TryParseTag(lyric, out var taggedLanguage, out var taggedBody))
         {
             language = taggedLanguage;
             lyric = taggedBody;
@@ -385,20 +547,15 @@ public abstract class OpenSvPhonemizerBase : Phonemizer
         string[] phones;
         if (!string.IsNullOrWhiteSpace(note.phoneticHint))
         {
-            string hint = note.phoneticHint;
-            if (OpenUtau.Core.SynthV.SvPhonemes.TryParseTag(hint, out var hintLanguage, out var hintBody))
-            {
-                language = hintLanguage;
-                tagged = true;
-                hint = hintBody;
-            }
-            if (!TryExplicit(hint, language, tagged, out phones)) phones = new[] { "pau" };
+            // 语言只由轨道音素器和歌词前缀决定；phoneticHint 不应再暗改语言。
+            if (!TryExplicit(note.phoneticHint, language, out phones)) phones = new[] { "pau" };
         }
-        else if (!TryLookup(lyric, language, tagged, out phones))
+        else if (!TryLookup(lyric, language, out phones))
         {
             phones = new[] { "pau" };
         }
         if (phones.Length == 0) phones = new[] { "pau" };
+        if (voicePhoneSets != null) phones = voicePhoneSets.Apply(language, phones);
         var result = new Phoneme[phones.Length];
         for (int i = 0; i < result.Length; i++)
         {
@@ -411,53 +568,20 @@ public abstract class OpenSvPhonemizerBase : Phonemizer
         return new Result { phonemes = result };
     }
 
-    private bool TryLookup(string text, string language, bool tagged, out string[] phones)
+    private bool TryLookup(string text, string language, out string[] phones)
     {
         var dictionary = DictionaryFor(language);
         if (dictionary != null && dictionary.Lookup(text, out phones) && phones.Length > 0) return true;
         phones = Array.Empty<string>();
-        if (tagged) return false;
-        foreach (string fallback in FallbackLanguages(text, language))
-        {
-            var alternate = DictionaryFor(fallback);
-            if (alternate != null && alternate.Lookup(text, out var result) && result.Length > 0)
-            {
-                phones = result;
-                return true;
-            }
-        }
         return false;
     }
 
-    private bool TryExplicit(string text, string language, bool tagged, out string[] phones)
+    private bool TryExplicit(string text, string language, out string[] phones)
     {
         var dictionary = DictionaryFor(language);
         if (dictionary != null && dictionary.ParseExplicit(text, out phones) && phones.Length > 0) return true;
         phones = Array.Empty<string>();
-        if (tagged) return false;
-        foreach (string fallback in FallbackLanguages(text, language))
-        {
-            var alternate = DictionaryFor(fallback);
-            if (alternate != null && alternate.ParseExplicit(text, out var result) && result.Length > 0)
-            {
-                phones = result;
-                return true;
-            }
-        }
         return false;
-    }
-
-    private static IEnumerable<string> FallbackLanguages(string text, string primary)
-    {
-        bool hasKana = text.Any(c => c >= '\u3040' && c <= '\u30ff');
-        bool hasHan = text.Any(c => c >= '\u3400' && c <= '\u9fff');
-        string preferred = hasKana ? "japanese" : hasHan ? "mandarin" : "english";
-        var result = new List<string>();
-        foreach (string language in new[] { preferred, "japanese", "mandarin", "english" })
-        {
-            if (language != primary && !result.Contains(language)) result.Add(language);
-        }
-        return result;
     }
 }
 

@@ -14,7 +14,10 @@ namespace OpenUtau.Core.SynthV {
 
         public override string Id            => voiceDir;
         public override string Name          => voice?.Name ?? Path.GetFileName(voiceDir);
-        public override USingerType SingerType => USingerType.SynthV;
+        public override USingerType SingerType =>
+            string.Equals(voice?.Format, "sfpk", StringComparison.OrdinalIgnoreCase)
+                ? USingerType.SynthVFlat
+                : USingerType.SynthV;
         public override string BasePath      => voiceDir;
         public override string Author        => voice?.Vendor ?? string.Empty;
         public override string Version       => voice?.Version ?? string.Empty;

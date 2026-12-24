@@ -7,6 +7,7 @@ namespace OpenUtau.Core.SynthV {
     /// <summary>Deserialized voice.json manifest written by opensvibetuner export.</summary>
     public sealed class SynthVVoice {
         [JsonProperty("format_version")]  public int FormatVersion   { get; set; }
+        [JsonProperty("format")]          public string Format        { get; set; } = string.Empty;
         [JsonProperty("name")]            public string Name         { get; set; } = "Unknown";
         [JsonProperty("version")]         public string Version      { get; set; } = string.Empty;
         [JsonProperty("vendor")]          public string Vendor       { get; set; } = string.Empty;

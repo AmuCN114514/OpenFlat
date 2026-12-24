@@ -380,7 +380,7 @@ namespace OpenUtau.Core.Format {
         /// <summary>SynthV 工程导入：优先匹配已安装的 SynthV 歌手（名字可能带 AI/版本后缀）。</summary>
         private static USinger? FindSynthVSinger(string name) {
             var singers = SingerManager.Inst.Singers.Values
-                .Where(s => s.SingerType == USingerType.SynthV && s.Found)
+                .Where(s => (s.SingerType == USingerType.SynthV || s.SingerType == USingerType.SynthVFlat) && s.Found)
                 .ToList();
             if (singers.Count == 0) return null;
             if (!string.IsNullOrWhiteSpace(name)) {

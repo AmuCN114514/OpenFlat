@@ -175,9 +175,17 @@ namespace OpenUtauMobile.Services.SingerPlugins
             try
             {
                 string[] renderers = SingerPluginService.Registry.GetSupportedRenderers(singer.SingerType);
-                return renderers.Length > 0 && renderers.All(id => Renderers.GetOrCreate(id)?.SingerType == singer.SingerType);
+                return renderers.Length > 0 && renderers.All(id => SupportsSingerType(Renderers.GetOrCreate(id), singer.SingerType));
             }
             catch { return false; }
+        }
+
+        private static bool SupportsSingerType(IRenderer? renderer, USingerType singerType)
+        {
+            if (renderer == null) return false;
+            if (renderer.SingerType == singerType) return true;
+            // SV Flat 与 SynthV 共用同一个 SynthV 渲染器。
+            return singerType == USingerType.SynthVFlat && renderer.SingerType == USingerType.SynthV;
         }
 
         /// <summary>合并按 ID 保留首个，重复项沿用现有警告通知。</summary>

@@ -113,6 +113,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
                 new("builtin:voicevox", USingerType.Voicevox, "VOICEVOX", [Renderers.VOICEVOX], Renderers.VOICEVOX),
                 new("builtin:neutrino", USingerType.Neutrino, "NEUTRINO", [Renderers.NEUTRINO], Renderers.NEUTRINO),
                 new("builtin:synthv", USingerType.SynthV, "SynthV", [Renderers.SYNTHV], Renderers.SYNTHV),
+                new(SynthVIds.FlatSingerType, USingerType.SynthVFlat, "SV Flat", [Renderers.SYNTHV], Renderers.SYNTHV),
                 new(RvcVoiceIds.SingerType, USingerType.Rvc, "RVC", [Renderers.RVC], Renderers.RVC,
                     Color: new SingerTypeColor(0x00fbcd31, 0x00ffd75e),
                     LocalizedNames: ImmutableDictionary<string, string>.Empty.Add("zh-CN", "RVC").Add("en-US", "RVC")),
@@ -127,7 +128,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
             ];
             RegisteredSingerProvider[] providers =
             [
-                new("opensv.synthv2", SynthVIds.Provider, [SynthVIds.SingerType], new SynthVProvider()),
+                new("opensv.synthv2", SynthVIds.Provider, [SynthVIds.SingerType, SynthVIds.FlatSingerType], new SynthVProvider()),
                 new("amucn.rvcvoice", RvcVoiceIds.Provider, [RvcVoiceIds.SingerType], new RvcVoiceProvider()),
             ];
             return new(

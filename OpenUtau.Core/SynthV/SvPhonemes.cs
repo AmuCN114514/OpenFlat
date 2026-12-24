@@ -32,6 +32,27 @@ public static class SvPhonemes
         return true;
     }
 
+    /// <summary>把 "JA"、"zh-CN"、"mandarin" 等写法统一为引擎的语言名。</summary>
+    public static string? NormalizeLanguage(string? language)
+    {
+        if (string.IsNullOrWhiteSpace(language)) return null;
+        string value = language.Trim().ToLowerInvariant();
+        if (value.StartsWith("zh-yue", StringComparison.Ordinal) || value.StartsWith("yue", StringComparison.Ordinal))
+            return "cantonese";
+        int separator = value.IndexOfAny(new[] { '-', '_', ' ' });
+        if (separator > 0) value = value[..separator];
+        return value switch
+        {
+            "ja" or "jp" or "japanese" or "jpn" => "japanese",
+            "zh" or "cn" or "chinese" or "mandarin" or "zho" => "mandarin",
+            "en" or "eng" or "english" => "english",
+            "yue" or "cantonese" => "cantonese",
+            "es" or "spa" or "spanish" => "spanish",
+            "ko" or "kor" or "korean" => "korean",
+            _ => null,
+        };
+    }
+
     /// <summary>解析 "ja/a"、"zh/hai"、"en/hello" 这类语言标签；返回引擎用的语言名。</summary>
     public static bool TryParseTag(string text, out string language, out string body)
     {
@@ -43,14 +64,7 @@ public static class SvPhonemes
         var tag = text[..slash].Trim().ToLowerInvariant();
         var rest = text[(slash + 1)..].Trim();
         if (rest.Length == 0) return false;
-        var mapped = tag switch
-        {
-            "ja" or "jp" or "japanese" or "jpn" => "japanese",
-            "zh" or "cn" or "chinese" or "mandarin" or "zho" => "mandarin",
-            "en" or "eng" or "english" => "english",
-            "yue" or "cantonese" or "zh-yue" => "cantonese",
-            _ => null,
-        };
+        var mapped = NormalizeLanguage(tag);
         if (mapped is null) return false;
         language = mapped;
         body = rest;

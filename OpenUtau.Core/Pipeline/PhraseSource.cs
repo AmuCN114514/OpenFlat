@@ -415,6 +415,8 @@ namespace OpenUtau.Core.Pipeline {
         // Stable resources, not per-keystroke document state.
         public readonly USinger Singer;
         public readonly IRenderer Renderer;
+        /// <summary>轨道所选音素器的语言标签，用于 SynthV 等按轨道语言渲染的音源。</summary>
+        public readonly string? PhonemizerLanguage;
         public readonly string Resampler;
         public readonly string Wavtool;
         public readonly ClassicSinger ClassicSinger;
@@ -461,6 +463,7 @@ namespace OpenUtau.Core.Pipeline {
             DefaultBpm = project.tempos.Count > 0 ? project.tempos[0].bpm : 120;
             Singer = track.Singer;
             Renderer = track.RendererSettings.Renderer;
+            PhonemizerLanguage = track.Phonemizer?.Language;
             Resampler = track.RendererSettings.resampler;
             Wavtool = track.RendererSettings.wavtool;
             ClassicSinger = Singer as ClassicSinger;

@@ -99,6 +99,7 @@ namespace OpenUtau.Core.Render {
                 case USingerType.Neutrino:
                     return neutrinoRenderers;
                 case USingerType.SynthV:
+                case USingerType.SynthVFlat:
                     return synthVRenderers;
                 case USingerType.Rvc:
                     return rvcRenderers;
