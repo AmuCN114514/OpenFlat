@@ -209,12 +209,55 @@ public sealed class OpenSvPhonemeDictionary
         output = Array.Empty<string>();
         if (phonemes.Count == 0 || entries.Count == 0) return false;
         var text = lyrics ?? string.Empty;
-        if (text.Length == 0 || text.Any(c => c is ' ' or '\t' or '\r' or '\n')) return false;
+        if (text.Length == 0) return false;
         if (isJapanese) return LookupJapanese(text, out output);
-        var normalized = isMandarin ? NormalizePinyin(text) : (isEnglish ? text.ToLowerInvariant() : string.Empty);
+        if (isMandarin) return LookupMandarin(text, out output);
+        if (text.Any(c => c is ' ' or '\t' or '\r' or '\n')) return false;
+        var normalized = isEnglish ? text.ToLowerInvariant() : string.Empty;
         var key = normalized.Length == 0 ? text : normalized;
         if (!entries.TryGetValue(key, out var found)) return false;
         output = found;
+        return true;
+    }
+
+    private bool LookupMandarin(string text, out string[] output)
+    {
+        output = Array.Empty<string>();
+        var tokens = SplitFields(text);
+        if (tokens.Length == 0) return false;
+        var result = new List<string>();
+        foreach (string token in tokens)
+        {
+            if (entries.TryGetValue(token, out var direct))
+            {
+                result.AddRange(direct);
+                continue;
+            }
+            string normalized = NormalizePinyin(token);
+            string key = normalized.Length == 0 ? token : normalized;
+            if (entries.TryGetValue(key, out var found))
+            {
+                result.AddRange(found);
+                continue;
+            }
+            if (token.Length > 1 && token.Any(c => c >= '\u3400' && c <= '\u9fff'))
+            {
+                bool charsOk = true;
+                foreach (char c in token)
+                {
+                    if (!entries.TryGetValue(c.ToString(), out var charPhones))
+                    {
+                        charsOk = false;
+                        break;
+                    }
+                    result.AddRange(charPhones);
+                }
+                if (charsOk) continue;
+            }
+            return false;
+        }
+        if (result.Count == 0) return false;
+        output = result.ToArray();
         return true;
     }
 
